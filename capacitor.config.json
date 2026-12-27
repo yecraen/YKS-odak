@@ -1,0 +1,6 @@
+{
+  "appId": "tr.deneyap.yksodak",
+  "appName": "YKS Odak",
+  "webDir": "www",
+  "bundledWebRuntime": false
+}

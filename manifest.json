@@ -1,0 +1,11 @@
+{
+  "name": "YKS Odak",
+  "short_name": "YKS Odak",
+  "description": "YKS deneme takip, konu analizi ve oyunlaştırılmış odaklanma uygulaması",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f3f7f4",
+  "theme_color": "#1B7F5C",
+  "orientation": "portrait",
+  "lang": "tr"
+}

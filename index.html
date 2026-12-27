@@ -1,0 +1,2129 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#1B7F5C" />
+  <title>YKS Odak — Çalışma, Deneme Takip ve Odaklanma</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
+          colors: {
+            forest: {
+              50: '#eefaf5',
+              100: '#d5f2e4',
+              200: '#aee5cc',
+              500: '#1f966c',
+              600: '#1B7F5C',
+              700: '#166549',
+              900: '#0f4130'
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    * { -webkit-tap-highlight-color: transparent; }
+    body { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
+    .card {
+      background: #ffffff;
+      border: 1px solid #e5ece8;
+      border-radius: 1.25rem;
+      box-shadow: 0 2px 10px rgba(15, 65, 48, 0.04);
+    }
+    .dark .card {
+      background: #161f1c;
+      border-color: #24332d;
+      box-shadow: 0 2px 14px rgba(0, 0, 0, 0.25);
+    }
+    .tab-active {
+      color: #1B7F5C;
+      background: #eefaf5;
+    }
+    .dark .tab-active {
+      color: #6ee7b7;
+      background: #1d352c;
+    }
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+    .float-slow { animation: floatSlow 3.6s ease-in-out infinite; }
+    @keyframes pulseSoft {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.03); }
+    }
+    .pulse-soft { animation: pulseSoft 2.4s ease-in-out infinite; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button { opacity: 1; }
+  </style>
+</head>
+<body class="bg-[#f3f7f4] dark:bg-[#0e1513] text-slate-900 dark:text-slate-100 min-h-screen transition-colors duration-200">
+  <!-- App Shell -->
+  <div class="max-w-5xl mx-auto min-h-screen flex flex-col pb-24 md:pb-10">
+
+    <!-- Top Header -->
+    <header class="sticky top-0 z-30 bg-[#f3f7f4]/90 dark:bg-[#0e1513]/90 backdrop-blur-md border-b border-slate-200/70 dark:border-slate-800/70 px-4 py-3">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-10 h-10 rounded-2xl bg-forest-600 text-white flex items-center justify-center shadow-sm shrink-0">
+            <i data-lucide="sprout" class="w-5 h-5"></i>
+          </div>
+          <div class="min-w-0">
+            <div class="flex items-center gap-2">
+              <h1 class="text-base sm:text-lg font-extrabold tracking-tight truncate">YKS Odak</h1>
+              <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300">Deneyap Projesi</span>
+            </div>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400 truncate" id="headerSubtitle">Çevrimdışı hazır • Verilerin cihazında saklanır</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          <select id="trackSelect" aria-label="Puan türü seçimi" class="text-xs font-bold bg-white dark:bg-[#161f1c] border border-slate-200 dark:border-slate-700 rounded-xl px-2 py-1.5 focus:outline-none focus:ring-2 focus:ring-forest-500">
+            <option value="SAY">SAY</option>
+            <option value="EA">EA</option>
+            <option value="SOZ">SÖZ</option>
+          </select>
+          <div class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-amber-50 dark:bg-amber-900/30 border border-amber-200/70 dark:border-amber-800/50 text-amber-700 dark:text-amber-300 text-xs font-bold" title="Kazanılan havuç/puan">
+            <span>🥕</span>
+            <span id="coinBadge">0</span>
+          </div>
+          <div class="hidden sm:inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-orange-50 dark:bg-orange-900/30 border border-orange-200/70 dark:border-orange-800/50 text-orange-700 dark:text-orange-300 text-xs font-bold" title="Günlük çalışma serisi">
+            <span>🔥</span>
+            <span id="streakBadge">0</span>
+          </div>
+          <button id="themeToggle" type="button" aria-label="Tema değiştir" class="p-2 rounded-xl bg-white dark:bg-[#161f1c] border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition">
+            <i data-lucide="moon" class="w-4 h-4 dark:hidden"></i>
+            <i data-lucide="sun" class="w-4 h-4 hidden dark:block"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Desktop Navigation -->
+      <nav class="hidden md:flex items-center gap-1.5 mt-3" aria-label="Ana menü">
+        <button data-tab="dashboard" class="nav-btn flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold transition">
+          <i data-lucide="layout-dashboard" class="w-4 h-4"></i> Ana Panel
+        </button>
+        <button data-tab="focus" class="nav-btn flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold transition">
+          <i data-lucide="timer" class="w-4 h-4"></i> Odak
+        </button>
+        <button data-tab="exams" class="nav-btn flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold transition">
+          <i data-lucide="line-chart" class="w-4 h-4"></i> Deneme
+        </button>
+        <button data-tab="topics" class="nav-btn flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold transition">
+          <i data-lucide="book-open-check" class="w-4 h-4"></i> Konular & Plan
+        </button>
+        <button data-tab="community" class="nav-btn flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold transition">
+          <i data-lucide="users" class="w-4 h-4"></i> Topluluk & Analiz
+        </button>
+      </nav>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 px-4 pt-4 space-y-4">
+
+      <!-- TAB 1: DASHBOARD -->
+      <section id="tab-dashboard" class="tab-panel space-y-4">
+        <!-- Sample Data Banner -->
+        <div id="sampleBanner" class="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5 rounded-2xl bg-sky-50 dark:bg-sky-950/50 border border-sky-200 dark:border-sky-800 text-xs text-sky-900 dark:text-sky-200">
+          <div class="flex items-center gap-2">
+            <i data-lucide="info" class="w-4 h-4 shrink-0 text-sky-600 dark:text-sky-400"></i>
+            <span>Örnek deneme ve konu verileri yüklü. Kendi verilerinle devam edebilir veya sıfırlayabilirsin.</span>
+          </div>
+          <button id="resetDataBtn" type="button" class="font-bold underline hover:opacity-80">Verileri Sıfırla</button>
+        </div>
+
+        <!-- Daily Shared Quest (Mentor YKS Sosyal style) -->
+        <div class="card p-5 bg-gradient-to-br from-forest-600 to-[#145840] text-white border-0 shadow-md">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div class="space-y-1.5">
+              <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/15 text-[11px] font-semibold">
+                <i data-lucide="flame" class="w-3.5 h-3.5 text-amber-300"></i>
+                Günlük Ortak Görev • Seri: <span id="dashStreakCount">5</span> gün
+              </div>
+              <h2 class="text-lg sm:text-xl font-extrabold" id="dailyQuestTitle">120 dk odaklan + 20 paragraf çöz</h2>
+              <p class="text-xs text-emerald-100/90" id="dailyQuestSub">Bugün herkes aynı hedefe ilerliyor. Oturumunu tamamla, havuçları topla!</p>
+            </div>
+            <div class="flex gap-2 shrink-0">
+              <button type="button" data-goto="focus" class="px-4 py-2.5 rounded-xl bg-white text-forest-700 font-bold text-sm hover:bg-emerald-50 transition shadow-sm flex items-center gap-1.5">
+                <i data-lucide="play" class="w-4 h-4"></i> Odak Başlat
+              </button>
+              <button type="button" data-goto="exams" class="px-4 py-2.5 rounded-xl bg-white/15 text-white font-semibold text-sm hover:bg-white/25 transition flex items-center gap-1.5">
+                <i data-lucide="plus-circle" class="w-4 h-4"></i> Deneme Ekle
+              </button>
+            </div>
+          </div>
+
+          <!-- Progress Bar & 7-Day Check/Cross Streak -->
+          <div class="mt-4 pt-4 border-t border-white/15 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="flex-1">
+              <div class="flex justify-between text-xs font-semibold mb-1.5">
+                <span>Günlük hedef ilerlemesi</span>
+                <span id="dailyGoalText">0 / 120 dk</span>
+              </div>
+              <div class="w-full h-2.5 rounded-full bg-white/20 overflow-hidden">
+                <div id="dailyGoalBar" class="h-full rounded-full bg-amber-300 transition-all duration-500" style="width: 0%"></div>
+              </div>
+            </div>
+            <div class="flex items-center gap-1.5" id="weekStreakRow" aria-label="Son 7 gün çalışma serisi"></div>
+          </div>
+        </div>
+
+        <!-- KPI Grid -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+          <div class="card p-4">
+            <div class="flex items-center justify-between text-slate-500 dark:text-slate-400 text-xs font-medium">
+              <span>Bugünkü Odak</span>
+              <i data-lucide="clock" class="w-4 h-4 text-forest-600"></i>
+            </div>
+            <div class="mt-2 text-2xl font-extrabold" id="kpiFocusToday">0 dk</div>
+            <div class="mt-1 text-[11px] text-slate-500 dark:text-slate-400" id="kpiFocusSub">Hedef: 120 dk</div>
+          </div>
+
+          <div class="card p-4">
+            <div class="flex items-center justify-between text-slate-500 dark:text-slate-400 text-xs font-medium">
+              <span>Son TYT Neti</span>
+              <i data-lucide="target" class="w-4 h-4 text-sky-600"></i>
+            </div>
+            <div class="mt-2 text-2xl font-extrabold" id="kpiLastTyt">—</div>
+            <div class="mt-1 text-[11px] text-slate-500 dark:text-slate-400" id="kpiTytGoalDiff">Hedef belirle</div>
+          </div>
+
+          <div class="card p-4">
+            <div class="flex items-center justify-between text-slate-500 dark:text-slate-400 text-xs font-medium">
+              <span>Ormanım</span>
+              <i data-lucide="trees" class="w-4 h-4 text-emerald-600"></i>
+            </div>
+            <div class="mt-2 text-2xl font-extrabold" id="kpiTrees">0</div>
+            <div class="mt-1 text-[11px] text-slate-500 dark:text-slate-400" id="kpiTreeSub">Büyütülen ağaç</div>
+          </div>
+
+          <div class="card p-4">
+            <div class="flex items-center justify-between text-slate-500 dark:text-slate-400 text-xs font-medium">
+              <span>Konu İlerlemesi</span>
+              <i data-lucide="check-circle-2" class="w-4 h-4 text-amber-500"></i>
+            </div>
+            <div class="mt-2 text-2xl font-extrabold" id="kpiTopicPct">%0</div>
+            <div class="mt-1 text-[11px] text-slate-500 dark:text-slate-400" id="kpiTopicSub">0 / 0 konu bitti</div>
+          </div>
+        </div>
+
+        <!-- Smart Coach + Rank Estimate -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+          <div class="card p-5 lg:col-span-2 flex flex-col justify-between gap-3">
+            <div class="flex items-start gap-3">
+              <div class="w-10 h-10 rounded-2xl bg-amber-100 dark:bg-amber-900/40 text-amber-700 dark:text-amber-300 flex items-center justify-center shrink-0">
+                <i data-lucide="sparkles" class="w-5 h-5"></i>
+              </div>
+              <div>
+                <h3 class="font-bold text-sm sm:text-base">Akıllı Koç Önerisi</h3>
+                <p class="text-xs text-slate-500 dark:text-slate-400">Deneme netlerin, hata sebeplerin ve konu takibinden üretilir</p>
+              </div>
+            </div>
+            <div id="smartCoachBody" class="space-y-2 text-sm text-slate-700 dark:text-slate-200 leading-relaxed"></div>
+            <div class="flex flex-wrap gap-2 pt-1">
+              <button type="button" data-goto="topics" class="px-3 py-1.5 rounded-xl bg-forest-50 dark:bg-forest-900/40 text-forest-700 dark:text-emerald-300 text-xs font-bold hover:bg-forest-100 transition">Eksik Konulara Git</button>
+              <button type="button" data-goto="exams" class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs font-bold hover:bg-slate-200 dark:hover:bg-slate-700 transition">Grafikleri İncele</button>
+            </div>
+          </div>
+
+          <div class="card p-5 flex flex-col justify-between gap-3">
+            <div>
+              <div class="flex items-center justify-between">
+                <h3 class="font-bold text-sm">Tahmini Puan Yönü</h3>
+                <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300" id="estTrackLabel">SAY</span>
+              </div>
+              <div class="mt-3 text-3xl font-extrabold text-forest-600 dark:text-emerald-400" id="estScoreValue">—</div>
+              <p class="mt-1 text-xs font-semibold text-slate-700 dark:text-slate-300" id="estRankBand">Tahmini aralık için deneme ekle</p>
+            </div>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400 border-t border-slate-100 dark:border-slate-800 pt-2.5">
+              Son denemelerinin ağırlıklı netleri üzerinden hesaplanan <strong>bilgilendirme amaçlı tahmindir</strong>, kesin ÖSYM sonucu değildir.
+            </p>
+          </div>
+        </div>
+
+        <!-- Quick Daily Mini-Tasks -->
+        <div class="card p-5">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="font-bold text-sm sm:text-base flex items-center gap-2">
+              <i data-lucide="list-checks" class="w-4 h-4 text-forest-600"></i> Bugünkü Küçük Görevler
+            </h3>
+            <button type="button" data-goto="topics" class="text-xs font-bold text-forest-600 dark:text-emerald-400 hover:underline">Tümünü yönet</button>
+          </div>
+          <div id="dashTaskList" class="space-y-2"></div>
+        </div>
+      </section>
+
+      <!-- TAB 2: FOCUS (FOREST + STUDY BUNNY) -->
+      <section id="tab-focus" class="tab-panel hidden space-y-4">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+          <!-- Main Timer Card -->
+          <div class="card p-5 lg:col-span-2 flex flex-col items-center text-center relative overflow-hidden">
+            <!-- Scene Switcher & Deep Focus -->
+            <div class="w-full flex flex-wrap items-center justify-between gap-2 mb-3">
+              <div class="inline-flex rounded-xl p-1 bg-slate-100 dark:bg-slate-800">
+                <button type="button" id="sceneTreeBtn" class="scene-btn px-3 py-1 rounded-lg text-xs font-bold transition bg-white dark:bg-[#161f1c] shadow-sm text-forest-700 dark:text-emerald-300">🌲 Orman</button>
+                <button type="button" id="sceneBunnyBtn" class="scene-btn px-3 py-1 rounded-lg text-xs font-bold transition text-slate-600 dark:text-slate-300">🐰 Tavşan</button>
+              </div>
+              <label class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 dark:text-slate-300 cursor-pointer select-none">
+                <input type="checkbox" id="deepFocusToggle" checked class="accent-[#1B7F5C] w-4 h-4 rounded" />
+                Derin Odak (sekme uyarısı)
+              </label>
+            </div>
+
+            <!-- Mode Selector (Study Bunny: Countdown / Stopwatch / Break) -->
+            <div class="inline-flex rounded-xl p-1 bg-slate-100 dark:bg-slate-800 mb-3">
+              <button type="button" data-mode="countdown" class="mode-btn px-3 py-1.5 rounded-lg text-xs font-bold transition bg-white dark:bg-[#161f1c] shadow-sm text-forest-700 dark:text-emerald-300">Geri Sayım</button>
+              <button type="button" data-mode="stopwatch" class="mode-btn px-3 py-1.5 rounded-lg text-xs font-bold transition text-slate-600 dark:text-slate-300">Kronometre</button>
+              <button type="button" data-mode="break" class="mode-btn px-3 py-1.5 rounded-lg text-xs font-bold transition text-slate-600 dark:text-slate-300">Mola</button>
+            </div>
+
+            <!-- Dynamic Visual Companion -->
+            <div class="w-48 h-48 sm:w-56 sm:h-56 relative flex items-center justify-center my-1">
+              <!-- Ring progress -->
+              <svg class="absolute inset-0 w-full h-full -rotate-90" viewBox="0 0 220 220">
+                <circle cx="110" cy="110" r="100" fill="none" stroke="currentColor" class="text-slate-200/80 dark:text-slate-700/60" stroke-width="10" />
+                <circle id="timerRing" cx="110" cy="110" r="100" fill="none" stroke="#1B7F5C" stroke-width="10" stroke-linecap="round" stroke-dasharray="628.3" stroke-dashoffset="0" class="transition-all duration-500" />
+              </svg>
+              <div id="companionStage" class="w-36 h-36 flex items-center justify-center float-slow"></div>
+            </div>
+
+            <!-- Motivational Prompt -->
+            <p id="focusMotivation" class="text-xs font-semibold text-forest-700 dark:text-emerald-300 bg-forest-50 dark:bg-forest-900/40 px-3 py-1 rounded-full mb-2">
+              Başlaması kolay bir süre seç ve odaklan!
+            </p>
+
+            <!-- Time Readout -->
+            <div id="timerDisplay" class="text-5xl sm:text-6xl font-extrabold tracking-tight tabular-nums my-1">25:00</div>
+
+            <!-- Subject & Preset Row -->
+            <div class="w-full max-w-md space-y-3 mt-3">
+              <div id="presetRow" class="flex flex-wrap justify-center gap-1.5">
+                <button type="button" data-mins="10" class="preset-btn px-3 py-1.5 rounded-xl text-xs font-bold border border-slate-200 dark:border-slate-700 hover:border-forest-500 transition">10 dk (Kolay)</button>
+                <button type="button" data-mins="15" class="preset-btn px-3 py-1.5 rounded-xl text-xs font-bold border border-slate-200 dark:border-slate-700 hover:border-forest-500 transition">15 dk</button>
+                <button type="button" data-mins="25" class="preset-btn px-3 py-1.5 rounded-xl text-xs font-bold border border-forest-600 bg-forest-50 dark:bg-forest-900/40 text-forest-700 dark:text-emerald-300 transition">25 dk</button>
+                <button type="button" data-mins="45" class="preset-btn px-3 py-1.5 rounded-xl text-xs font-bold border border-slate-200 dark:border-slate-700 hover:border-forest-500 transition">45 dk</button>
+                <button type="button" data-mins="60" class="preset-btn px-3 py-1.5 rounded-xl text-xs font-bold border border-slate-200 dark:border-slate-700 hover:border-forest-500 transition">60 dk</button>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <select id="focusSubjectSelect" aria-label="Çalışılacak ders" class="w-full text-xs font-semibold bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-forest-500"></select>
+                <select id="ambientSoundSelect" aria-label="Ortam sesi" class="w-full text-xs font-semibold bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-forest-500">
+                  <option value="off">🔇 Ortam sesi: Kapalı</option>
+                  <option value="rain">🌧️ Hafif Yağmur (Sentez)</option>
+                  <option value="brown">🌊 Derin Odak Sesi</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Controls -->
+            <div class="flex flex-wrap items-center justify-center gap-2.5 mt-5">
+              <button type="button" id="startBtn" class="px-6 py-3 rounded-2xl bg-forest-600 hover:bg-forest-700 text-white font-bold text-sm shadow-sm transition flex items-center gap-2">
+                <i data-lucide="play" class="w-4 h-4"></i> Başlat
+              </button>
+              <button type="button" id="pauseBtn" class="hidden px-5 py-3 rounded-2xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-sm shadow-sm transition flex items-center gap-2">
+                <i data-lucide="pause" class="w-4 h-4"></i> Akıllı Duraklat
+              </button>
+              <button type="button" id="finishBtn" class="hidden px-5 py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-sm transition flex items-center gap-2">
+                <i data-lucide="check" class="w-4 h-4"></i> Tamamla
+              </button>
+              <button type="button" id="giveUpBtn" class="hidden px-4 py-3 rounded-2xl bg-rose-50 dark:bg-rose-950/60 text-rose-600 dark:text-rose-300 border border-rose-200 dark:border-rose-800 font-bold text-sm hover:bg-rose-100 transition">
+                Pes Et
+              </button>
+            </div>
+          </div>
+
+          <!-- Right Column: Virtual Shop & Break Ritual -->
+          <div class="space-y-4">
+            <div class="card p-4">
+              <div class="flex items-center justify-between mb-3">
+                <h3 class="font-bold text-sm flex items-center gap-1.5">🥕 Tavşan & Ağaç Mağazası</h3>
+                <span class="text-xs font-bold text-amber-600 dark:text-amber-300" id="shopCoinText">0 🥕</span>
+              </div>
+              <div id="shopGrid" class="grid grid-cols-2 gap-2"></div>
+            </div>
+
+            <div class="card p-4">
+              <h3 class="font-bold text-sm mb-2 flex items-center gap-1.5">☕ Mola Ritüeli</h3>
+              <ul class="space-y-1.5 text-xs text-slate-600 dark:text-slate-300">
+                <li class="flex items-center gap-2"><span>1.</span> Oturum bitince tavşanına havuç ver</li>
+                <li class="flex items-center gap-2"><span>2.</span> Ayağa kalk, bir bardak su iç</li>
+                <li class="flex items-center gap-2"><span>3.</span> 20 sn uzağa bakarak gözlerini dinlendir</li>
+              </ul>
+              <button type="button" id="feedBunnyBtn" class="mt-3 w-full py-2 rounded-xl bg-amber-100 dark:bg-amber-900/40 text-amber-800 dark:text-amber-200 font-bold text-xs hover:bg-amber-200 transition">
+                Tavşanı Besle (10 🥕)
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Virtual Forest Garden -->
+        <div class="card p-5">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div>
+              <h3 class="font-bold text-sm sm:text-base">🌲 Sanal Ormanım</h3>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Tamamladığın oturumlar yeşil ağaç olur, erken bıraktıkların kurur.</p>
+            </div>
+            <span class="text-xs font-semibold text-forest-700 dark:text-emerald-300" id="forestStatsText">0 ağaç • 0 kuruyan</span>
+          </div>
+          <div id="forestGrid" class="grid grid-cols-4 sm:grid-cols-6 md:grid-cols-8 gap-2.5"></div>
+        </div>
+
+        <!-- Recent Focus Log -->
+        <div class="card p-5">
+          <h3 class="font-bold text-sm sm:text-base mb-3">Son Odak Oturumları</h3>
+          <div id="sessionLogList" class="space-y-2 text-sm"></div>
+        </div>
+      </section>
+
+      <!-- TAB 3: EXAMS (YKS DENEME TAKİP) -->
+      <section id="tab-exams" class="tab-panel hidden space-y-4">
+        <!-- Targets Card -->
+        <div class="card p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 class="font-extrabold text-base sm:text-lg">Deneme Takip & Net Analizi</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Net hesabı otomatik: <span class="font-semibold">Doğru − (Yanlış ÷ 4)</span></p>
+          </div>
+          <div class="flex items-center gap-2">
+            <label class="text-xs font-semibold text-slate-600 dark:text-slate-300 flex items-center gap-1.5">
+              TYT Hedef:
+              <input id="targetTytInput" type="number" min="0" max="120" step="0.5" class="w-16 px-2 py-1 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#0e1513] font-bold text-xs" />
+            </label>
+            <label class="text-xs font-semibold text-slate-600 dark:text-slate-300 flex items-center gap-1.5">
+              AYT Hedef:
+              <input id="targetAytInput" type="number" min="0" max="80" step="0.5" class="w-16 px-2 py-1 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#0e1513] font-bold text-xs" />
+            </label>
+          </div>
+        </div>
+
+        <!-- Add Exam Form -->
+        <div class="card p-5">
+          <h3 class="font-bold text-sm sm:text-base mb-3 flex items-center gap-2">
+            <i data-lucide="plus-circle" class="w-4 h-4 text-forest-600"></i> Yeni Deneme Kaydet
+          </h3>
+          <form id="examForm" class="space-y-4">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-500 mb-1">Deneme Türü</label>
+                <select id="examTypeSelect" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs font-bold">
+                  <option value="TYT">TYT Genel (120 Soru)</option>
+                  <option value="AYT">AYT Genel (80 Soru - Alanına göre)</option>
+                  <option value="BRANS">Branş Denemesi</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-500 mb-1">Yayın / Deneme Adı</label>
+                <input id="examNameInput" type="text" required placeholder="Örn: Özdebir TG-3" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs font-semibold" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-500 mb-1">Tarih</label>
+                <input id="examDateInput" type="date" required class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs font-semibold" />
+              </div>
+            </div>
+
+            <!-- Dynamic Test Inputs -->
+            <div id="examScoresGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5"></div>
+
+            <!-- Error Reason & Wrong Topic -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-500 mb-1">Ağırlıklı Hata Sebebi</label>
+                <div class="flex gap-2">
+                  <label class="flex-1 flex items-center justify-center gap-1 py-2 px-2 rounded-xl border border-slate-200 dark:border-slate-700 cursor-pointer text-xs font-semibold has-[:checked]:bg-rose-50 has-[:checked]:border-rose-400 has-[:checked]:text-rose-700 dark:has-[:checked]:bg-rose-950/50">
+                    <input type="radio" name="errorReason" value="konu" checked class="sr-only" /> Konu Eksiği
+                  </label>
+                  <label class="flex-1 flex items-center justify-center gap-1 py-2 px-2 rounded-xl border border-slate-200 dark:border-slate-700 cursor-pointer text-xs font-semibold has-[:checked]:bg-amber-50 has-[:checked]:border-amber-400 has-[:checked]:text-amber-700 dark:has-[:checked]:bg-amber-950/50">
+                    <input type="radio" name="errorReason" value="dikkat" class="sr-only" /> Dikkat
+                  </label>
+                  <label class="flex-1 flex items-center justify-center gap-1 py-2 px-2 rounded-xl border border-slate-200 dark:border-slate-700 cursor-pointer text-xs font-semibold has-[:checked]:bg-sky-50 has-[:checked]:border-sky-400 has-[:checked]:text-sky-700 dark:has-[:checked]:bg-sky-950/50">
+                    <input type="radio" name="errorReason" value="süre" class="sr-only" /> Süre
+                  </label>
+                </div>
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-500 mb-1">Yanlış / Boş Bırakılan Konu Notu</label>
+                <input id="examWrongNoteInput" type="text" placeholder="Örn: Problemler, Optik, Paragraf..." class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs font-semibold" />
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
+              <div class="text-sm font-extrabold">Anlık Toplam Net: <span id="liveExamNet" class="text-forest-600 dark:text-emerald-400">0.00</span></div>
+              <button type="submit" class="px-5 py-2.5 rounded-xl bg-forest-600 hover:bg-forest-700 text-white font-bold text-xs shadow-sm transition">
+                Denemeyi Kaydet
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Charts Row -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+          <div class="card p-5 lg:col-span-2">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <h3 class="font-bold text-sm">Net Gelişim Grafiği</h3>
+              <select id="chartSeriesFilter" class="text-xs font-semibold bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg px-2 py-1">
+                <option value="TYT_TOTAL">TYT Toplam</option>
+                <option value="TYT_BY_TEST">TYT Ders Bazlı</option>
+                <option value="AYT_TOTAL">AYT Toplam</option>
+              </select>
+            </div>
+            <div class="relative h-64">
+              <canvas id="netTrendChart"></canvas>
+            </div>
+          </div>
+
+          <div class="card p-5">
+            <h3 class="font-bold text-sm mb-3">Hata Sebebi Dağılımı</h3>
+            <div class="relative h-64">
+              <canvas id="errorReasonChart"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- Saved Exams & Mistakes Notebook -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+          <div class="card p-5 lg:col-span-2">
+            <h3 class="font-bold text-sm sm:text-base mb-3">Kayıtlı Denemeler</h3>
+            <div id="examListContainer" class="space-y-2.5"></div>
+          </div>
+          <div class="card p-5">
+            <h3 class="font-bold text-sm sm:text-base mb-3 flex items-center gap-1.5">
+              <i data-lucide="bookmark-x" class="w-4 h-4 text-rose-500"></i> Yanlışlarım Defteri
+            </h3>
+            <div id="mistakesList" class="space-y-2 text-xs"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: TOPICS & STUDY PLAN -->
+      <section id="tab-topics" class="tab-panel hidden space-y-4">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+          <!-- Weekly Tasks / Netix style -->
+          <div class="card p-5">
+            <h3 class="font-bold text-sm sm:text-base mb-3 flex items-center gap-2">
+              <i data-lucide="calendar-check" class="w-4 h-4 text-forest-600"></i> Haftalık Çalışma Planı
+            </h3>
+            <form id="taskForm" class="space-y-2 mb-3">
+              <input id="taskTextInput" type="text" required placeholder="Yeni görev (Örn: 40 Problem sorusu)" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs font-semibold" />
+              <div class="flex gap-2">
+                <select id="taskSubjectInput" class="flex-1 px-2.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs font-semibold"></select>
+                <button type="submit" class="px-4 py-2 rounded-xl bg-forest-600 text-white text-xs font-bold hover:bg-forest-700 transition">Ekle</button>
+              </div>
+            </form>
+            <div id="fullTaskList" class="space-y-2"></div>
+          </div>
+
+          <!-- Topics Tracker -->
+          <div class="card p-5 lg:col-span-2">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <div>
+                <h3 class="font-bold text-sm sm:text-base">Ders & Konu Takibi</h3>
+                <p class="text-xs text-slate-500 dark:text-slate-400">Durumu güncelle, çözdüğün soru sayısını ekle veya doğrudan odakta çalış.</p>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <select id="topicExamFilter" class="text-xs font-bold bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-2.5 py-1.5">
+                  <option value="TYT">TYT</option>
+                  <option value="AYT">AYT</option>
+                </select>
+                <select id="topicSubjectFilter" class="text-xs font-bold bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-2.5 py-1.5"></select>
+              </div>
+            </div>
+            <div id="topicProgressWrap" class="mb-3">
+              <div class="flex justify-between text-xs font-semibold mb-1">
+                <span id="topicProgressLabel">Seçili ders ilerlemesi</span>
+                <span id="topicProgressText">%0</span>
+              </div>
+              <div class="w-full h-2 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+                <div id="topicProgressBar" class="h-full bg-forest-600 rounded-full transition-all duration-300" style="width:0%"></div>
+              </div>
+            </div>
+            <div id="topicsList" class="space-y-2"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 5: COMMUNITY & BENCHMARK ANALYSIS -->
+      <section id="tab-community" class="tab-panel hidden space-y-4">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <!-- Leaderboard (Mentor + Netix style) -->
+          <div class="card p-5">
+            <div class="flex items-center justify-between mb-3">
+              <div>
+                <h3 class="font-bold text-sm sm:text-base flex items-center gap-2">🏆 Bugünün Çalışma Podyumu</h3>
+                <p class="text-[11px] text-slate-500 dark:text-slate-400">Örnek topluluk verisi + senin canlı odak süren</p>
+              </div>
+            </div>
+            <div id="leaderboardList" class="space-y-2"></div>
+          </div>
+
+          <!-- Subject Distribution Chart -->
+          <div class="card p-5">
+            <h3 class="font-bold text-sm sm:text-base mb-3">Ders Bazlı Çalışma Dağılımı</h3>
+            <div class="relative h-64">
+              <canvas id="subjectDistChart"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- Study Wall / Motivation Feed -->
+        <div class="card p-5">
+          <h3 class="font-bold text-sm sm:text-base mb-3 flex items-center gap-2">
+            <i data-lucide="message-square-heart" class="w-4 h-4 text-forest-600"></i> Çalışma Topluluğu Akışı
+          </h3>
+          <form id="postForm" class="flex gap-2 mb-4">
+            <input id="postInput" type="text" required maxlength="180" placeholder="Bugünkü hedefini veya motivasyon notunu paylaş..." class="flex-1 px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs font-semibold" />
+            <button type="submit" class="px-4 py-2 rounded-xl bg-forest-600 text-white text-xs font-bold hover:bg-forest-700 transition">Paylaş</button>
+          </form>
+          <div id="communityFeed" class="space-y-2.5"></div>
+        </div>
+
+        <!-- Deneyap Capstone Analysis Table -->
+        <div class="card p-5">
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <div>
+              <h3 class="font-bold text-sm sm:text-base">Deneyap Bitirme Projesi — Uygulama Analizi</h3>
+              <p class="text-xs text-slate-500 dark:text-slate-400">İncelenen 5 uygulamadan YKS Odak'a aktarılan teknikler</p>
+            </div>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs border-collapse">
+              <thead>
+                <tr class="border-b border-slate-200 dark:border-slate-700 text-slate-500 dark:text-slate-400">
+                  <th class="py-2 pr-3 font-semibold">Uygulama</th>
+                  <th class="py-2 pr-3 font-semibold">Öne Çıkan Yaklaşım</th>
+                  <th class="py-2 font-semibold">YKS Odak'taki Karşılığı</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
+                <tr>
+                  <td class="py-2.5 pr-3 font-bold">YKS Deneme Takip</td>
+                  <td class="py-2.5 pr-3">TYT/AYT/Branş net, trend grafiği, eksik konu</td>
+                  <td class="py-2.5">Otomatik net, gelişim grafiği, hata sebebi & hedef farkı</td>
+                </tr>
+                <tr>
+                  <td class="py-2.5 pr-3 font-bold">Mentor YKS Sosyal</td>
+                  <td class="py-2.5 pr-3">Günlük ortak görev, seri, sıralama tahmini, topluluk</td>
+                  <td class="py-2.5">Ortak görev kartı, 7 günlük seri, podyum, tahmin motoru</td>
+                </tr>
+                <tr>
+                  <td class="py-2.5 pr-3 font-bold">Netix YKS</td>
+                  <td class="py-2.5 pr-3">Haftalık program, çevrimdışı kayıt, koç önerisi</td>
+                  <td class="py-2.5">Çalışma planı, yerel kayıt, ders dağılımı & akıllı koç</td>
+                </tr>
+                <tr>
+                  <td class="py-2.5 pr-3 font-bold">Forest</td>
+                  <td class="py-2.5 pr-3">Büyüyen/kuruyan ağaç, derin odak, ortam sesleri</td>
+                  <td class="py-2.5">Canlı SVG ağaç, sekme uyarısı, Web Audio sesler, orman</td>
+                </tr>
+                <tr>
+                  <td class="py-2.5 pr-3 font-bold">Study Bunny</td>
+                  <td class="py-2.5 pr-3">3 sayaç modu, havuç/coin, akıllı duraklatma, mola</td>
+                  <td class="py-2.5">Tavşan maskot, mağaza, duraklatma sebebi, mola ritüeli</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Mobile Bottom Navigation -->
+    <nav class="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 dark:bg-[#121a17]/95 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 px-2 py-1.5" aria-label="Alt menü">
+      <div class="grid grid-cols-5 gap-1">
+        <button data-tab="dashboard" class="nav-btn-m flex flex-col items-center justify-center py-1.5 rounded-xl text-[10px] font-bold transition">
+          <i data-lucide="layout-dashboard" class="w-4 h-4 mb-0.5"></i> Panel
+        </button>
+        <button data-tab="focus" class="nav-btn-m flex flex-col items-center justify-center py-1.5 rounded-xl text-[10px] font-bold transition">
+          <i data-lucide="timer" class="w-4 h-4 mb-0.5"></i> Odak
+        </button>
+        <button data-tab="exams" class="nav-btn-m flex flex-col items-center justify-center py-1.5 rounded-xl text-[10px] font-bold transition">
+          <i data-lucide="line-chart" class="w-4 h-4 mb-0.5"></i> Deneme
+        </button>
+        <button data-tab="topics" class="nav-btn-m flex flex-col items-center justify-center py-1.5 rounded-xl text-[10px] font-bold transition">
+          <i data-lucide="book-open-check" class="w-4 h-4 mb-0.5"></i> Konu
+        </button>
+        <button data-tab="community" class="nav-btn-m flex flex-col items-center justify-center py-1.5 rounded-xl text-[10px] font-bold transition">
+          <i data-lucide="users" class="w-4 h-4 mb-0.5"></i> Sosyal
+        </button>
+      </div>
+    </nav>
+  </div>
+
+  <!-- Smart Pause Modal (Study Bunny style) -->
+  <div id="pauseModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="card max-w-sm w-full p-5 space-y-3">
+      <h3 class="font-extrabold text-base">Akıllı Duraklatma 🐰</h3>
+      <p class="text-xs text-slate-500 dark:text-slate-400">Neden duraklatıyorsun? Sebebini fark etmek odağını korumanı sağlar.</p>
+      <div class="grid grid-cols-2 gap-2">
+        <button type="button" data-reason="Yoruldum" class="pause-reason-btn p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-bold hover:border-forest-500 transition">😴 Yoruldum</button>
+        <button type="button" data-reason="Dikkatim dağıldı" class="pause-reason-btn p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-bold hover:border-forest-500 transition">📱 Dikkatim dağıldı</button>
+        <button type="button" data-reason="Su / İhtiyaç" class="pause-reason-btn p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-bold hover:border-forest-500 transition">💧 Su / İhtiyaç</button>
+        <button type="button" data-reason="Zorlandım" class="pause-reason-btn p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-bold hover:border-forest-500 transition">🧩 Zorlandım</button>
+      </div>
+      <div id="pauseAdviceBox" class="hidden p-3 rounded-xl bg-amber-50 dark:bg-amber-950/50 text-xs text-amber-900 dark:text-amber-200 leading-relaxed"></div>
+      <button type="button" id="resumeFromPauseBtn" class="w-full py-2.5 rounded-xl bg-forest-600 text-white font-bold text-xs hover:bg-forest-700 transition">Devam Et</button>
+    </div>
+  </div>
+
+  <!-- Give Up Confirm Modal -->
+  <div id="giveUpModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="card max-w-sm w-full p-5 space-y-3 text-center">
+      <div class="text-4xl">🥀</div>
+      <h3 class="font-extrabold text-base">Oturumu bırakmak istiyor musun?</h3>
+      <p class="text-xs text-slate-500 dark:text-slate-400">Şimdi pes edersen büyüttüğün ağaç kuruyacak ve bu oturumdan havuç kazanamayacaksın.</p>
+      <div class="flex gap-2 pt-2">
+        <button type="button" id="cancelGiveUpBtn" class="flex-1 py-2.5 rounded-xl bg-forest-600 text-white font-bold text-xs hover:bg-forest-700 transition">Odakta Kal</button>
+        <button type="button" id="confirmGiveUpBtn" class="flex-1 py-2.5 rounded-xl bg-rose-600 text-white font-bold text-xs hover:bg-rose-700 transition">Pes Et</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Reset Confirm Modal -->
+  <div id="resetModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="card max-w-sm w-full p-5 space-y-3 text-center">
+      <h3 class="font-extrabold text-base">Tüm veriler sıfırlansın mı?</h3>
+      <p class="text-xs text-slate-500 dark:text-slate-400">Örnek ve kayıtlı denemeler, konular, oturumlar ve havuçların silinir.</p>
+      <div class="flex gap-2 pt-2">
+        <button type="button" id="cancelResetBtn" class="flex-1 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 font-bold text-xs">Vazgeç</button>
+        <button type="button" id="confirmResetBtn" class="flex-1 py-2.5 rounded-xl bg-rose-600 text-white font-bold text-xs">Evet, Sıfırla</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toastWrap" class="fixed top-16 right-4 z-50 flex flex-col gap-2 pointer-events-none max-w-xs w-full"></div>
+
+  <script>
+    (() => {
+      const STORAGE_KEY = 'yks_odak_v1';
+
+      const SUBJECT_MAX = {
+        TYT: [
+          { key: 'turkce', label: 'Türkçe', max: 40 },
+          { key: 'sosyal', label: 'Sosyal Bilimler', max: 20 },
+          { key: 'matematik', label: 'Temel Matematik', max: 40 },
+          { key: 'fen', label: 'Fen Bilimleri', max: 20 }
+        ],
+        AYT_SAY: [
+          { key: 'ayt_mat', label: 'AYT Matematik', max: 40 },
+          { key: 'ayt_fiz', label: 'Fizik', max: 14 },
+          { key: 'ayt_kim', label: 'Kimya', max: 13 },
+          { key: 'ayt_biy', label: 'Biyoloji', max: 13 }
+        ],
+        AYT_EA: [
+          { key: 'ayt_mat', label: 'AYT Matematik', max: 40 },
+          { key: 'ayt_edb', label: 'Edebiyat', max: 24 },
+          { key: 'ayt_tar1', label: 'Tarih-1', max: 10 },
+          { key: 'ayt_cog1', label: 'Coğrafya-1', max: 6 }
+        ],
+        AYT_SOZ: [
+          { key: 'ayt_edb', label: 'Edebiyat', max: 24 },
+          { key: 'ayt_tar1', label: 'Tarih-1', max: 10 },
+          { key: 'ayt_cog1', label: 'Coğrafya-1', max: 6 },
+          { key: 'ayt_sos2', label: 'Sosyal-2 Toplam', max: 40 }
+        ]
+      };
+
+      const STUDY_SUBJECTS = [
+        'TYT Türkçe', 'TYT Matematik', 'TYT Fizik', 'TYT Kimya', 'TYT Biyoloji',
+        'TYT Sosyal', 'AYT Matematik', 'AYT Fizik', 'AYT Kimya', 'AYT Biyoloji',
+        'AYT Edebiyat', 'Tarih / Coğrafya'
+      ];
+
+      const SHOP_ITEMS = [
+        { id: 'pine', name: 'Çam Ağacı', type: 'tree', price: 0, icon: '🌲', desc: 'Klasik odak ağacı' },
+        { id: 'sakura', name: 'Sakura', type: 'tree', price: 60, icon: '🌸', desc: 'Bahar temalı ağaç' },
+        { id: 'palm', name: 'Palmiye', type: 'tree', price: 90, icon: '🌴', desc: 'Yaz enerjisi' },
+        { id: 'glasses', name: 'Gözlük', type: 'bunny', price: 50, icon: '👓', desc: 'Tavşana tak' },
+        { id: 'hat', name: 'Mezuniyet', type: 'bunny', price: 110, icon: '🎓', desc: 'Hedef şapkası' },
+        { id: 'coffee', name: 'Kahve', type: 'bunny', price: 70, icon: '☕', desc: 'Masaya ekle' }
+      ];
+
+      const DEFAULT_TOPICS = [
+        // TYT Türkçe
+        { id: 't1', exam: 'TYT', subject: 'Türkçe', name: 'Sözcükte Anlam', status: 'done', solved: 65, note: '' },
+        { id: 't2', exam: 'TYT', subject: 'Türkçe', name: 'Paragrafta Anlam', status: 'studying', solved: 180, note: 'Süre yönetimi çalış' },
+        { id: 't3', exam: 'TYT', subject: 'Türkçe', name: 'Yazım Kuralları', status: 'todo', solved: 15, note: '' },
+        { id: 't4', exam: 'TYT', subject: 'Türkçe', name: 'Noktalama İşaretleri', status: 'done', solved: 45, note: '' },
+        { id: 't5', exam: 'TYT', subject: 'Türkçe', name: 'Cümlenin Ögeleri', status: 'todo', solved: 0, note: '' },
+        // TYT Matematik
+        { id: 'm1', exam: 'TYT', subject: 'Matematik', name: 'Temel Kavramlar', status: 'done', solved: 80, note: '' },
+        { id: 'm2', exam: 'TYT', subject: 'Matematik', name: 'Bölme - Bölünebilme', status: 'done', solved: 40, note: '' },
+        { id: 'm3', exam: 'TYT', subject: 'Matematik', name: 'Üslü ve Köklü Sayılar', status: 'studying', solved: 55, note: '' },
+        { id: 'm4', exam: 'TYT', subject: 'Matematik', name: 'Problemler', status: 'studying', solved: 95, note: 'Hız ve yüzde soruları' },
+        { id: 'm5', exam: 'TYT', subject: 'Matematik', name: 'Fonksiyonlar', status: 'todo', solved: 0, note: '' },
+        { id: 'm6', exam: 'TYT', subject: 'Matematik', name: 'Veri & İstatistik', status: 'todo', solved: 0, note: '' },
+        // TYT Fen
+        { id: 'f1', exam: 'TYT', subject: 'Fizik', name: 'Hareket ve Kuvvet', status: 'done', solved: 45, note: '' },
+        { id: 'f2', exam: 'TYT', subject: 'Fizik', name: 'Basınç ve Kaldırma Kuvveti', status: 'studying', solved: 25, note: '' },
+        { id: 'f3', exam: 'TYT', subject: 'Fizik', name: 'Isı, Sıcaklık ve Genleşme', status: 'todo', solved: 0, note: '' },
+        { id: 'f4', exam: 'TYT', subject: 'Fizik', name: 'Optik & Dalgalar', status: 'todo', solved: 0, note: '' },
+        { id: 'k1', exam: 'TYT', subject: 'Kimya', name: 'Mol Kavramı ve Hesaplamalar', status: 'studying', solved: 30, note: '' },
+        { id: 'k2', exam: 'TYT', subject: 'Kimya', name: 'Karışımlar', status: 'done', solved: 35, note: '' },
+        { id: 'b1', exam: 'TYT', subject: 'Biyoloji', name: 'Hücre ve Organeller', status: 'done', solved: 50, note: '' },
+        { id: 'b2', exam: 'TYT', subject: 'Biyoloji', name: 'Hücre Bölünmeleri & Kalıtım', status: 'todo', solved: 10, note: '' },
+        // AYT
+        { id: 'am1', exam: 'AYT', subject: 'Matematik', name: 'Polinomlar & 2. Derece Denklem', status: 'studying', solved: 40, note: '' },
+        { id: 'am2', exam: 'AYT', subject: 'Matematik', name: 'Trigonometri', status: 'todo', solved: 15, note: 'Formülleri tekrar et' },
+        { id: 'am3', exam: 'AYT', subject: 'Matematik', name: 'Logaritma ve Diziler', status: 'todo', solved: 0, note: '' },
+        { id: 'am4', exam: 'AYT', subject: 'Matematik', name: 'Türev ve İntegral', status: 'todo', solved: 0, note: '' },
+        { id: 'af1', exam: 'AYT', subject: 'Fizik', name: 'Elektrik ve Manyetizma', status: 'todo', solved: 0, note: '' },
+        { id: 'ae1', exam: 'AYT', subject: 'Edebiyat', name: 'Divan Edebiyatı', status: 'studying', solved: 30, note: '' },
+        { id: 'as1', exam: 'AYT', subject: 'Tarih', name: 'Osmanlı Kültür ve Medeniyeti', status: 'done', solved: 35, note: '' }
+      ];
+
+      function todayStr() {
+        const d = new Date();
+        return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+      }
+
+      function createSampleState() {
+        const t = todayStr();
+        return {
+          isSample: true,
+          darkMode: false,
+          track: 'SAY',
+          coins: 120,
+          streak: 5,
+          weekHistory: [true, true, false, true, true, true, false], // last index = today
+          dailyGoalMins: 120,
+          targetTyt: 90,
+          targetAyt: 55,
+          ownedItems: ['pine'],
+          equippedTree: 'pine',
+          equippedBunny: [],
+          bunnyFeeds: 2,
+          exams: [
+            {
+              id: 'ex1',
+              type: 'TYT',
+              name: 'Deneme-1 (Başlangıç)',
+              date: '2026-11-15',
+              scores: {
+                turkce: { d: 28, y: 8 },
+                sosyal: { d: 13, y: 4 },
+                matematik: { d: 19, y: 7 },
+                fen: { d: 10, y: 5 }
+              },
+              totalNet: 64.0,
+              reason: 'konu',
+              wrongNote: 'Problemler, Optik'
+            },
+            {
+              id: 'ex2',
+              type: 'TYT',
+              name: 'Deneme-2 (Kasım Sonu)',
+              date: '2026-12-01',
+              scores: {
+                turkce: { d: 31, y: 6 },
+                sosyal: { d: 14, y: 3 },
+                matematik: { d: 22, y: 6 },
+                fen: { d: 12, y: 4 }
+              },
+              totalNet: 74.25,
+              reason: 'süre',
+              wrongNote: 'Paragraf uzun sorular'
+            },
+            {
+              id: 'ex3',
+              type: 'TYT',
+              name: 'Deneme-3 (Aralık)',
+              date: '2026-12-18',
+              scores: {
+                turkce: { d: 32, y: 5 },
+                sosyal: { d: 15, y: 2 },
+                matematik: { d: 25, y: 5 },
+                fen: { d: 13, y: 4 }
+              },
+              totalNet: 81.0,
+              reason: 'dikkat',
+              wrongNote: 'İşlem hatası, Hücre bölünmesi'
+            },
+            {
+              id: 'ex4',
+              type: 'AYT',
+              name: 'AYT Sayısal-1',
+              date: '2026-12-20',
+              scores: {
+                ayt_mat: { d: 22, y: 6 },
+                ayt_fiz: { d: 7, y: 4 },
+                ayt_kim: { d: 8, y: 3 },
+                ayt_biy: { d: 8, y: 2 }
+              },
+              totalNet: 41.25,
+              reason: 'konu',
+              wrongNote: 'Trigonometri, Elektrik'
+            }
+          ],
+          topics: JSON.parse(JSON.stringify(DEFAULT_TOPICS)),
+          tasks: [
+            { id: 'tk1', text: '20 Paragraf sorusu (süreli)', subject: 'TYT Türkçe', done: true },
+            { id: 'tk2', text: '25 Problemler sorusu çöz', subject: 'TYT Matematik', done: false },
+            { id: 'tk3', text: 'Optik konu özeti + 15 soru', subject: 'TYT Fizik', done: false }
+          ],
+          sessions: [
+            { id: 's1', date: t, subject: 'TYT Türkçe', mins: 25, status: 'done', treeType: 'pine' },
+            { id: 's2', date: t, subject: 'TYT Matematik', mins: 45, status: 'done', treeType: 'pine' },
+            { id: 's3', date: '2026-12-23', subject: 'AYT Matematik', mins: 25, status: 'done', treeType: 'pine' }
+          ],
+          posts: [
+            { id: 'p1', author: 'Zeynep (SAY)', time: '12 dk önce', text: 'Bugün ilk 45 dk Problemler bloğunu bitirdim, ağacım büyüdü 🌲', likes: 9, liked: false },
+            { id: 'p2', author: 'Kerem (EA)', time: '38 dk önce', text: 'Edebiyatta Divan tekrarını bitirenler +1! Hedef 24 net.', likes: 14, liked: false },
+            { id: 'p3', author: 'Elif (SAY)', time: '1 sa önce', text: 'Denemede dikkat hatam azaldı, her yanlışı sebebine göre yazmak işe yaradı.', likes: 21, liked: false }
+          ]
+        };
+      }
+
+      function createEmptyState() {
+        return {
+          isSample: false,
+          darkMode: state ? state.darkMode : false,
+          track: state ? state.track : 'SAY',
+          coins: 0,
+          streak: 0,
+          weekHistory: [false, false, false, false, false, false, false],
+          dailyGoalMins: 120,
+          targetTyt: 80,
+          targetAyt: 50,
+          ownedItems: ['pine'],
+          equippedTree: 'pine',
+          equippedBunny: [],
+          bunnyFeeds: 0,
+          exams: [],
+          topics: DEFAULT_TOPICS.map(t => ({ ...t, status: 'todo', solved: 0, note: '' })),
+          tasks: [],
+          sessions: [],
+          posts: [
+            { id: 'p0', author: 'YKS Odak', time: 'Şimdi', text: 'İlk odak oturumunu başlatıp hedefine doğru ilk ağacını dik! 🌱', likes: 3, liked: false }
+          ]
+        };
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && Array.isArray(parsed.topics) && Array.isArray(parsed.exams)) {
+              return parsed;
+            }
+          }
+        } catch (e) {}
+        return createSampleState();
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {}
+      }
+
+      let state = loadState();
+      let activeTab = 'dashboard';
+      let activeScene = 'tree'; // 'tree' | 'bunny'
+      let timerMode = 'countdown'; // 'countdown' | 'stopwatch' | 'break'
+      let selectedMins = 25;
+      let timerStatus = 'idle'; // 'idle' | 'running' | 'paused'
+      let elapsedSec = 0;
+      let totalTargetSec = 25 * 60;
+      let sessionStartWall = 0;
+      let timerInterval = null;
+      let audioCtx = null;
+      let noiseNode = null;
+      let charts = {};
+
+      // ---------- Helpers ----------
+      function esc(str) {
+        return String(str ?? '').replace(/[&<>"']/g, s => ({
+          '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+        }[s]));
+      }
+
+      function toast(msg, type = 'success') {
+        const wrap = document.getElementById('toastWrap');
+        const el = document.createElement('div');
+        const colors = type === 'error'
+          ? 'bg-rose-600 text-white'
+          : type === 'warn'
+            ? 'bg-amber-500 text-white'
+            : 'bg-forest-600 text-white';
+        el.className = `pointer-events-auto px-4 py-2.5 rounded-2xl shadow-lg text-xs font-bold transition-all duration-300 ${colors}`;
+        el.textContent = msg;
+        wrap.appendChild(el);
+        setTimeout(() => {
+          el.style.opacity = '0';
+          el.style.transform = 'translateY(-6px)';
+          setTimeout(() => el.remove(), 300);
+        }, 2800);
+      }
+
+      function calcNet(d, y) {
+        return Math.max(0, Number(d || 0) - Number(y || 0) / 4);
+      }
+
+      function fmtMMSS(sec) {
+        const s = Math.max(0, Math.floor(sec));
+        const m = Math.floor(s / 60);
+        const r = s % 60;
+        return `${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`;
+      }
+
+      function getTodayFocusMins() {
+        const t = todayStr();
+        return state.sessions
+          .filter(s => s.date === t && s.status === 'done')
+          .reduce((acc, s) => acc + Number(s.mins || 0), 0);
+      }
+
+      function getAytFields() {
+        return SUBJECT_MAX['AYT_' + state.track] || SUBJECT_MAX.AYT_SAY;
+      }
+
+      function getTreeEmoji(type, progress, wilted) {
+        if (wilted) return '🥀';
+        if (progress < 0.15) return '🌱';
+        if (progress < 0.45) return '🌿';
+        if (progress < 0.8) return '🪴';
+        if (type === 'sakura') return '🌸';
+        if (type === 'palm') return '🌴';
+        return '🌲';
+      }
+
+      function renderCompanionSVG(progress = 0, wilted = false) {
+        if (activeScene === 'tree') {
+          const emoji = getTreeEmoji(state.equippedTree, progress, wilted);
+          const scale = wilted ? 0.95 : (0.72 + progress * 0.42);
+          return `
+            <div class="flex flex-col items-center justify-center select-none">
+              <div style="font-size: 4.5rem; line-height: 1; transform: scale(${scale.toFixed(2)}); transition: transform 0.5s ease;">
+                ${emoji}
+              </div>
+              <span class="mt-2 text-[11px] font-bold text-slate-500 dark:text-slate-400">
+                ${wilted ? 'Kurudu' : progress >= 1 ? 'Tam büyüdü!' : timerStatus === 'running' ? 'Büyüyor...' : 'Tohum hazır'}
+              </span>
+            </div>
+          `;
+        }
+        // Cute animated SVG Study Bunny with accessories
+        const hasHat = state.equippedBunny.includes('hat');
+        const hasGlasses = state.equippedBunny.includes('glasses');
+        const hasCoffee = state.equippedBunny.includes('coffee');
+        const moodColor = timerMode === 'break' ? '#60a5fa' : timerStatus === 'running' ? '#10b981' : '#f59e0b';
+        return `
+          <svg viewBox="0 0 160 160" class="w-36 h-36 select-none" aria-label="Study Bunny maskotu">
+            <!-- Ears -->
+            <ellipse cx="60" cy="42" rx="13" ry="30" fill="#fff" stroke="#cbd5e1" stroke-width="3" transform="rotate(-12 60 42)" />
+            <ellipse cx="60" cy="44" rx="6" ry="18" fill="#fbcfe8" transform="rotate(-12 60 44)" />
+            <ellipse cx="100" cy="42" rx="13" ry="30" fill="#fff" stroke="#cbd5e1" stroke-width="3" transform="rotate(12 100 42)" />
+            <ellipse cx="100" cy="44" rx="6" ry="18" fill="#fbcfe8" transform="rotate(12 100 44)" />
+            ${hasHat ? `<polygon points="80,10 112,24 80,36 48,24" fill="#1e293b"/><rect x="64" y="25" width="32" height="10" rx="4" fill="#334155"/><line x1="112" y1="24" x2="112" y2="42" stroke="#f59e0b" stroke-width="3"/>` : ''}
+            <!-- Head -->
+            <circle cx="80" cy="86" r="42" fill="#ffffff" stroke="#cbd5e1" stroke-width="3" />
+            <!-- Cheeks -->
+            <ellipse cx="56" cy="96" rx="7" ry="4" fill="#fda4af" opacity="0.65" />
+            <ellipse cx="104" cy="96" rx="7" ry="4" fill="#fda4af" opacity="0.65" />
+            <!-- Eyes -->
+            ${timerMode === 'break'
+              ? `<path d="M58 84 Q65 78 72 84" fill="none" stroke="#1e293b" stroke-width="3" stroke-linecap="round"/><path d="M88 84 Q95 78 102 84" fill="none" stroke="#1e293b" stroke-width="3" stroke-linecap="round"/>`
+              : `<circle cx="65" cy="83" r="5" fill="#1e293b"/><circle cx="67" cy="81" r="1.7" fill="#fff"/><circle cx="95" cy="83" r="5" fill="#1e293b"/><circle cx="97" cy="81" r="1.7" fill="#fff"/>`
+            }
+            ${hasGlasses ? `<circle cx="65" cy="83" r="11" fill="none" stroke="#1B7F5C" stroke-width="2.5"/><circle cx="95" cy="83" r="11" fill="none" stroke="#1B7F5C" stroke-width="2.5"/><line x1="76" y1="83" x2="84" y2="83" stroke="#1B7F5C" stroke-width="2.5"/>` : ''}
+            <!-- Nose & smile -->
+            <path d="M76 92 Q80 96 84 92" fill="#fb7185" />
+            <path d="M72 99 Q80 105 88 99" fill="none" stroke="#334155" stroke-width="2.4" stroke-linecap="round" />
+            <!-- Status badge / book -->
+            <rect x="48" y="118" width="64" height="22" rx="8" fill="${moodColor}" opacity="0.95" />
+            <text x="80" y="133" text-anchor="middle" font-size="10" font-weight="700" fill="#ffffff" font-family="Inter,sans-serif">
+              ${timerMode === 'break' ? 'Mola ☕' : timerStatus === 'running' ? 'Odakta ✨' : 'Hazır!'}
+            </text>
+            ${hasCoffee ? `<text x="122" y="134" font-size="22">☕</text>` : ''}
+          </svg>
+        `;
+      }
+
+      // ---------- Ambient Audio (Web Audio API, no files!) ----------
+      function stopAmbient() {
+        if (noiseNode) {
+          try { noiseNode.stop(); } catch (e) {}
+          noiseNode = null;
+        }
+      }
+
+      function startAmbient(type) {
+        stopAmbient();
+        if (type === 'off') return;
+        try {
+          if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+          if (audioCtx.state === 'suspended') audioCtx.resume();
+          const bufferSize = audioCtx.sampleRate * 2;
+          const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+          const data = buffer.getChannelData(0);
+          let lastOut = 0.0;
+          for (let i = 0; i < bufferSize; i++) {
+            const white = Math.random() * 2 - 1;
+            if (type === 'brown') {
+              data[i] = (lastOut + (0.02 * white)) / 1.02;
+              lastOut = data[i];
+              data[i] *= 1.8;
+            } else {
+              data[i] = white * 0.25;
+            }
+          }
+          const src = audioCtx.createBufferSource();
+          src.buffer = buffer;
+          src.loop = true;
+
+          const filter = audioCtx.createBiquadFilter();
+          filter.type = 'lowpass';
+          filter.frequency.value = type === 'rain' ? 1100 : 320;
+
+          const gain = audioCtx.createGain();
+          gain.gain.value = type === 'rain' ? 0.08 : 0.14;
+
+          src.connect(filter);
+          filter.connect(gain);
+          gain.connect(audioCtx.destination);
+          src.start();
+          noiseNode = src;
+        } catch (e) {}
+      }
+
+      function playChime() {
+        try {
+          if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+          if (audioCtx.state === 'suspended') audioCtx.resume();
+          const osc = audioCtx.createOscillator();
+          const g = audioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(523.25, audioCtx.currentTime);
+          osc.frequency.exponentialRampToValueAtTime(783.99, audioCtx.currentTime + 0.18);
+          g.gain.setValueAtTime(0.18, audioCtx.currentTime);
+          g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.7);
+          osc.connect(g);
+          g.connect(audioCtx.destination);
+          osc.start();
+          osc.stop(audioCtx.currentTime + 0.72);
+        } catch (e) {}
+      }
+
+      // ---------- Theme ----------
+      function applyTheme() {
+        document.documentElement.classList.toggle('dark', Boolean(state.darkMode));
+      }
+
+      // ---------- Navigation ----------
+      function switchTab(tab) {
+        activeTab = tab;
+        document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+        const target = document.getElementById('tab-' + tab);
+        if (target) target.classList.remove('hidden');
+
+        document.querySelectorAll('.nav-btn').forEach(b => {
+          b.classList.toggle('tab-active', b.dataset.tab === tab);
+          if (b.dataset.tab !== tab) b.classList.add('text-slate-600', 'dark:text-slate-300');
+          else b.classList.remove('text-slate-600', 'dark:text-slate-300');
+        });
+        document.querySelectorAll('.nav-btn-m').forEach(b => {
+          b.classList.toggle('tab-active', b.dataset.tab === tab);
+          if (b.dataset.tab !== tab) b.classList.add('text-slate-500', 'dark:text-slate-400');
+          else b.classList.remove('text-slate-500', 'dark:text-slate-400');
+        });
+
+        if (tab === 'exams') renderExamCharts();
+        if (tab === 'community') renderSubjectDistChart();
+      }
+
+      // ---------- Smart Coach Engine ----------
+      function computeSmartCoach() {
+        const tips = [];
+        const tytExams = state.exams.filter(e => e.type === 'TYT').sort((a, b) => a.date.localeCompare(b.date));
+        if (tytExams.length === 0) {
+          return ['İlk TYT veya branş denemeni ekleyerek ders bazlı gelişim analizi ve kişisel öneriler alabilirsin.'];
+        }
+        const last = tytExams[tytExams.length - 1];
+        const tests = [
+          { k: 'turkce', label: 'TYT Türkçe', max: 40 },
+          { k: 'matematik', label: 'TYT Matematik', max: 40 },
+          { k: 'fen', label: 'TYT Fen', max: 20 },
+          { k: 'sosyal', label: 'TYT Sosyal', max: 20 }
+        ];
+        const scored = tests.map(t => {
+          const s = last.scores[t.k] || { d: 0, y: 0 };
+          const net = calcNet(s.d, s.y);
+          return { ...t, net, ratio: net / t.max };
+        }).sort((a, b) => a.ratio - b.ratio);
+
+        tips.push(`Son denemende oransal olarak en geliştirilebilir alanın <strong>${scored[0].label}</strong> (${scored[0].net.toFixed(2)} / ${scored[0].max} net). Bu hafta en az 2 odak bloğunu buraya ayır.`);
+
+        if (tytExams.length >= 2) {
+          const prev = tytExams[tytExams.length - 2];
+          const diff = last.totalNet - prev.totalNet;
+          if (diff > 0) {
+            tips.push(`Bir önceki denemeye göre <strong>+${diff.toFixed(2)} net</strong> artış yakaladın; genel eğilim yukarı!`);
+          } else if (diff < 0) {
+            tips.push(`Son denemede <strong>${diff.toFixed(2)} net</strong> gerileme var. Tek denemede panikleme; son 3 denemenin yönüne ve hata sebebine odaklan.`);
+          }
+        }
+
+        const reasonCounts = { konu: 0, dikkat: 0, 'süre': 0 };
+        state.exams.forEach(e => { if (reasonCounts[e.reason] !== undefined) reasonCounts[e.reason]++; });
+        const topReason = Object.entries(reasonCounts).sort((a, b) => b[1] - a[1])[0];
+        if (topReason && topReason[1] > 0) {
+          if (topReason[0] === 'dikkat') tips.push('Yanlışlarında en sık <strong>dikkat hatası</strong> öne çıkıyor: soru kökünün altını çiz ve 25 dk bloklar kullan.');
+          if (topReason[0] === 'süre') tips.push('En sık <strong>süre</strong> kaynaklı kayıp yaşıyorsun: branş denemelerini kronometreyle çöz.');
+          if (topReason[0] === 'konu') tips.push('En sık <strong>konu eksiği</strong> görünüyor: Konular sekmesinden yarım kalan başlıkları önce bitir.');
+        }
+        return tips;
+      }
+
+      function computeEstimate() {
+        const tytExams = state.exams.filter(e => e.type === 'TYT').sort((a, b) => a.date.localeCompare(b.date));
+        const aytExams = state.exams.filter(e => e.type === 'AYT').sort((a, b) => a.date.localeCompare(b.date));
+        if (!tytExams.length) return { score: '—', band: 'Tahmin için en az 1 TYT denemesi ekle' };
+        const tytNet = tytExams[tytExams.length - 1].totalNet;
+        const aytNet = aytExams.length ? aytExams[aytExams.length - 1].totalNet : 0;
+        // Informative rough score estimate (clearly labeled as estimate in UI)
+        const baseScore = 100 + (tytNet * 1.45) + (aytNet * 2.75);
+        const clamped = Math.min(500, Math.max(100, baseScore));
+        let band = 'Temel geliştirme bandı';
+        if (clamped >= 440) band = 'Üst derece hedef bandı';
+        else if (clamped >= 380) band = 'İyi sıralama hedef bandı';
+        else if (clamped >= 320) band = 'Orta-üst gelişim bandı';
+        else if (clamped >= 260) band = 'İlerleme ve ivme bandı';
+        return { score: clamped.toFixed(1), band };
+      }
+
+      // ---------- Renderers ----------
+      function renderHeader() {
+        document.getElementById('coinBadge').textContent = state.coins;
+        document.getElementById('streakBadge').textContent = state.streak;
+        document.getElementById('trackSelect').value = state.track;
+        document.getElementById('estTrackLabel').textContent = state.track === 'SOZ' ? 'SÖZ' : state.track;
+        document.getElementById('sampleBanner').classList.toggle('hidden', !state.isSample);
+      }
+
+      function renderDashboard() {
+        const todayMins = getTodayFocusMins();
+        const goalPct = Math.min(100, Math.round((todayMins / state.dailyGoalMins) * 100));
+        document.getElementById('dashStreakCount').textContent = state.streak;
+        document.getElementById('dailyGoalText').textContent = `${todayMins} / ${state.dailyGoalMins} dk`;
+        document.getElementById('dailyGoalBar').style.width = `${goalPct}%`;
+        document.getElementById('kpiFocusToday').textContent = `${todayMins} dk`;
+        document.getElementById('kpiFocusSub').textContent = `Hedef: ${state.dailyGoalMins} dk (${goalPct}%)`;
+
+        // 7-day tick/cross row (Mentor style)
+        const days = ['P', 'S', 'Ç', 'P', 'C', 'C', 'P'];
+        const row = document.getElementById('weekStreakRow');
+        row.innerHTML = state.weekHistory.map((done, i) => `
+          <div class="w-7 h-7 rounded-lg flex items-center justify-center text-[11px] font-extrabold ${done ? 'bg-amber-300 text-forest-900' : 'bg-white/20 text-white/80'}" title="${days[i]}: ${done ? 'Tamamlandı' : 'Bekliyor'}">
+            ${done ? '✓' : '×'}
+          </div>
+        `).join('');
+
+        // Last TYT
+        const tytExams = state.exams.filter(e => e.type === 'TYT').sort((a, b) => a.date.localeCompare(b.date));
+        if (tytExams.length) {
+          const last = tytExams[tytExams.length - 1];
+          document.getElementById('kpiLastTyt').textContent = last.totalNet.toFixed(2);
+          const diff = state.targetTyt - last.totalNet;
+          document.getElementById('kpiTytGoalDiff').textContent = diff > 0
+            ? `Hedefe ${diff.toFixed(2)} net kaldı`
+            : `Hedefe ulaşıldı! (${state.targetTyt})`;
+        } else {
+          document.getElementById('kpiLastTyt').textContent = '—';
+          document.getElementById('kpiTytGoalDiff').textContent = `Hedef: ${state.targetTyt} net`;
+        }
+
+        // Trees
+        const grown = state.sessions.filter(s => s.status === 'done').length;
+        const wilted = state.sessions.filter(s => s.status === 'wilted').length;
+        document.getElementById('kpiTrees').textContent = grown;
+        document.getElementById('kpiTreeSub').textContent = `${wilted} kuruyan`;
+
+        // Topics
+        const doneTopics = state.topics.filter(t => t.status === 'done').length;
+        const pct = state.topics.length ? Math.round((doneTopics / state.topics.length) * 100) : 0;
+        document.getElementById('kpiTopicPct').textContent = `%${pct}`;
+        document.getElementById('kpiTopicSub').textContent = `${doneTopics} / ${state.topics.length} konu bitti`;
+
+        // Coach & Estimate
+        document.getElementById('smartCoachBody').innerHTML = computeSmartCoach()
+          .map(t => `<p class="bg-slate-50 dark:bg-slate-800/60 px-3 py-2 rounded-xl text-xs sm:text-sm">${t}</p>`).join('');
+        const est = computeEstimate();
+        document.getElementById('estScoreValue').textContent = est.score;
+        document.getElementById('estRankBand').textContent = est.band;
+
+        // Dash mini tasks
+        const dashTasks = document.getElementById('dashTaskList');
+        if (!state.tasks.length) {
+          dashTasks.innerHTML = `<p class="text-xs text-slate-500">Henüz görev eklenmedi. Konular & Plan sekmesinden ekleyebilirsin.</p>`;
+        } else {
+          dashTasks.innerHTML = state.tasks.slice(0, 4).map(tk => `
+            <label class="flex items-center gap-3 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 cursor-pointer hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+              <input type="checkbox" data-task-toggle="${esc(tk.id)}" ${tk.done ? 'checked' : ''} class="accent-[#1B7F5C] w-4 h-4 rounded" />
+              <span class="flex-1 text-xs font-semibold ${tk.done ? 'line-through text-slate-400' : ''}">${esc(tk.text)}</span>
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-forest-50 dark:bg-forest-900/50 text-forest-700 dark:text-emerald-300">${esc(tk.subject)}</span>
+            </label>
+          `).join('');
+        }
+      }
+
+      function renderFocusView() {
+        const progress = timerMode === 'stopwatch'
+          ? Math.min(1, elapsedSec / (45 * 60))
+          : totalTargetSec > 0 ? Math.min(1, elapsedSec / totalTargetSec) : 0;
+        const remaining = timerMode === 'stopwatch' ? elapsedSec : Math.max(0, totalTargetSec - elapsedSec);
+        document.getElementById('timerDisplay').textContent = fmtMMSS(remaining);
+        document.getElementById('timerRing').style.strokeDashoffset = (628.3 * (1 - progress)).toFixed(1);
+        document.getElementById('timerRing').style.stroke = timerMode === 'break' ? '#3b82f6' : '#1B7F5C';
+        document.getElementById('companionStage').innerHTML = renderCompanionSVG(progress, false);
+
+        document.getElementById('startBtn').classList.toggle('hidden', timerStatus === 'running');
+        document.getElementById('pauseBtn').classList.toggle('hidden', timerStatus !== 'running');
+        document.getElementById('finishBtn').classList.toggle('hidden', timerStatus === 'idle');
+        document.getElementById('giveUpBtn').classList.toggle('hidden', timerStatus === 'idle' || timerMode === 'break');
+        document.getElementById('presetRow').classList.toggle('hidden', timerMode === 'stopwatch');
+
+        // Shop
+        document.getElementById('shopCoinText').textContent = `${state.coins} 🥕`;
+        document.getElementById('shopGrid').innerHTML = SHOP_ITEMS.map(item => {
+          const owned = state.ownedItems.includes(item.id);
+          const equipped = item.type === 'tree'
+            ? state.equippedTree === item.id
+            : state.equippedBunny.includes(item.id);
+          return `
+            <button type="button" data-shop-id="${item.id}" class="p-2.5 rounded-xl border text-left transition ${equipped ? 'border-forest-600 bg-forest-50 dark:bg-forest-900/40' : 'border-slate-200 dark:border-slate-700 hover:border-forest-400'}">
+              <div class="flex items-center justify-between">
+                <span class="text-xl">${item.icon}</span>
+                <span class="text-[10px] font-bold ${equipped ? 'text-forest-700 dark:text-emerald-300' : 'text-amber-600 dark:text-amber-300'}">
+                  ${equipped ? 'Takılı' : owned ? 'Kullan' : item.price + ' 🥕'}
+                </span>
+              </div>
+              <div class="mt-1 text-xs font-bold truncate">${esc(item.name)}</div>
+              <div class="text-[10px] text-slate-500 dark:text-slate-400 truncate">${esc(item.desc)}</div>
+            </button>
+          `;
+        }).join('');
+
+        // Forest Garden
+        const grown = state.sessions.filter(s => s.status === 'done').length;
+        const wilted = state.sessions.filter(s => s.status === 'wilted').length;
+        document.getElementById('forestStatsText').textContent = `${grown} ağaç • ${wilted} kuruyan`;
+        const fg = document.getElementById('forestGrid');
+        if (!state.sessions.length) {
+          fg.innerHTML = `<div class="col-span-full text-center py-6 text-xs text-slate-500">İlk odak oturumunu tamamla, ormanın burada büyüsün 🌱</div>`;
+        } else {
+          fg.innerHTML = state.sessions.slice().reverse().slice(0, 16).map(s => `
+            <div class="flex flex-col items-center p-2 rounded-xl bg-forest-50/60 dark:bg-slate-800/70 border border-forest-100 dark:border-slate-700" title="${esc(s.subject)} • ${s.mins} dk">
+              <span class="text-2xl">${s.status === 'wilted' ? '🥀' : getTreeEmoji(s.treeType || 'pine', 1, false)}</span>
+              <span class="text-[10px] font-bold mt-1">${s.mins} dk</span>
+            </div>
+          `).join('');
+        }
+
+        // Session log
+        const sl = document.getElementById('sessionLogList');
+        if (!state.sessions.length) {
+          sl.innerHTML = `<p class="text-xs text-slate-500">Kayıtlı oturum yok.</p>`;
+        } else {
+          sl.innerHTML = state.sessions.slice().reverse().slice(0, 6).map(s => `
+            <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 text-xs">
+              <div class="flex items-center gap-2">
+                <span>${s.status === 'wilted' ? '🥀' : '✅'}</span>
+                <span class="font-bold">${esc(s.subject)}</span>
+                <span class="text-slate-500 dark:text-slate-400">• ${esc(s.date)}</span>
+              </div>
+              <span class="font-extrabold ${s.status === 'wilted' ? 'text-rose-600' : 'text-forest-600 dark:text-emerald-400'}">${s.mins} dk</span>
+            </div>
+          `).join('');
+        }
+      }
+
+      function renderExamFormFields() {
+        const type = document.getElementById('examTypeSelect').value;
+        const grid = document.getElementById('examScoresGrid');
+        let fields = [];
+        if (type === 'TYT') fields = SUBJECT_MAX.TYT;
+        else if (type === 'AYT') fields = getAytFields();
+        else fields = [{ key: 'brans', label: 'Branş Testi', max: 40 }];
+
+        grid.innerHTML = fields.map(f => `
+          <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700">
+            <div class="flex justify-between text-xs font-bold mb-2">
+              <span>${esc(f.label)}</span>
+              <span class="text-slate-400">${f.max} soru</span>
+            </div>
+            <div class="grid grid-cols-2 gap-1.5">
+              <label class="text-[10px] font-semibold text-emerald-700 dark:text-emerald-300">Doğru
+                <input type="number" min="0" max="${f.max}" value="0" data-score-key="${f.key}" data-score-kind="d" data-max="${f.max}" class="score-inp mt-0.5 w-full px-2 py-1 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-[#161f1c] text-xs font-bold" />
+              </label>
+              <label class="text-[10px] font-semibold text-rose-700 dark:text-rose-300">Yanlış
+                <input type="number" min="0" max="${f.max}" value="0" data-score-key="${f.key}" data-score-kind="y" data-max="${f.max}" class="score-inp mt-0.5 w-full px-2 py-1 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-[#161f1c] text-xs font-bold" />
+              </label>
+            </div>
+          </div>
+        `).join('');
+        updateLiveExamNet();
+      }
+
+      function updateLiveExamNet() {
+        let total = 0;
+        const map = {};
+        document.querySelectorAll('.score-inp').forEach(inp => {
+          const k = inp.dataset.scoreKey;
+          const kind = inp.dataset.scoreKind;
+          const max = Number(inp.dataset.max);
+          let val = Math.max(0, Math.min(max, Number(inp.value || 0)));
+          inp.value = val;
+          if (!map[k]) map[k] = { d: 0, y: 0, max };
+          map[k][kind] = val;
+        });
+        Object.values(map).forEach(v => {
+          if (v.d + v.y > v.max) v.y = Math.max(0, v.max - v.d);
+          total += calcNet(v.d, v.y);
+        });
+        document.getElementById('liveExamNet').textContent = total.toFixed(2);
+      }
+
+      function renderExams() {
+        document.getElementById('targetTytInput').value = state.targetTyt;
+        document.getElementById('targetAytInput').value = state.targetAyt;
+
+        const list = document.getElementById('examListContainer');
+        if (!state.exams.length) {
+          list.innerHTML = `<p class="text-xs text-slate-500">Henüz deneme kaydın yok. Yukarıdaki formdan ilk denemeni ekle!</p>`;
+        } else {
+          list.innerHTML = state.exams.slice().sort((a, b) => b.date.localeCompare(a.date)).map(ex => `
+            <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700 flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold ${ex.type === 'TYT' ? 'bg-forest-100 text-forest-700 dark:bg-forest-900/60 dark:text-emerald-300' : ex.type === 'AYT' ? 'bg-sky-100 text-sky-700 dark:bg-sky-900/60 dark:text-sky-300' : 'bg-amber-100 text-amber-800'}">${esc(ex.type)}</span>
+                  <span class="font-bold text-xs sm:text-sm">${esc(ex.name)}</span>
+                </div>
+                <div class="mt-1 text-[11px] text-slate-500 dark:text-slate-400">
+                  ${esc(ex.date)} • Sebep: <strong class="capitalize">${esc(ex.reason)}</strong>${ex.wrongNote ? ' • ' + esc(ex.wrongNote) : ''}
+                </div>
+              </div>
+              <div class="flex items-center gap-3">
+                <div class="text-right">
+                  <div class="text-base font-extrabold text-forest-600 dark:text-emerald-400">${ex.totalNet.toFixed(2)}</div>
+                  <div class="text-[10px] text-slate-400">net</div>
+                </div>
+                <button type="button" data-del-exam="${esc(ex.id)}" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/50 transition" title="Sil">
+                  <i data-lucide="trash-2" class="w-4 h-4"></i>
+                </button>
+              </div>
+            </div>
+          `).join('');
+        }
+
+        const mistakes = state.exams.filter(e => e.wrongNote && e.wrongNote.trim());
+        const ml = document.getElementById('mistakesList');
+        if (!mistakes.length) {
+          ml.innerHTML = `<p class="text-slate-500">Deneme eklerken yazdığın eksik konular burada toplanır.</p>`;
+        } else {
+          ml.innerHTML = mistakes.slice().reverse().map(m => `
+            <div class="p-2.5 rounded-xl bg-rose-50/70 dark:bg-rose-950/40 border border-rose-200/60 dark:border-rose-900">
+              <div class="font-bold text-rose-700 dark:text-rose-300">${esc(m.wrongNote)}</div>
+              <div class="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5">${esc(m.name)} (${esc(m.reason)})</div>
+            </div>
+          `).join('');
+        }
+        renderExamCharts();
+      }
+
+      function renderExamCharts() {
+        if (typeof Chart === 'undefined') return;
+        const filter = document.getElementById('chartSeriesFilter').value;
+        const ctx1 = document.getElementById('netTrendChart').getContext('2d');
+        if (charts.netTrend) charts.netTrend.destroy();
+
+        const isDark = state.darkMode;
+        const gridColor = isDark ? 'rgba(255,255,255,0.08)' : 'rgba(15,23,42,0.08)';
+        const tickColor = isDark ? '#94a3b8' : '#64748b';
+
+        let labels = [];
+        let datasets = [];
+
+        if (filter === 'TYT_TOTAL') {
+          const arr = state.exams.filter(e => e.type === 'TYT').sort((a, b) => a.date.localeCompare(b.date));
+          labels = arr.map(e => e.name);
+          datasets = [{
+            label: 'TYT Toplam Net',
+            data: arr.map(e => e.totalNet),
+            borderColor: '#1B7F5C',
+            backgroundColor: 'rgba(27,127,92,0.14)',
+            fill: true,
+            tension: 0.35,
+            pointRadius: 5
+          }];
+        } else if (filter === 'TYT_BY_TEST') {
+          const arr = state.exams.filter(e => e.type === 'TYT').sort((a, b) => a.date.localeCompare(b.date));
+          labels = arr.map(e => e.name);
+          datasets = [
+            { label: 'Türkçe', data: arr.map(e => calcNet(e.scores.turkce?.d, e.scores.turkce?.y)), borderColor: '#1B7F5C', tension: 0.3 },
+            { label: 'Matematik', data: arr.map(e => calcNet(e.scores.matematik?.d, e.scores.matematik?.y)), borderColor: '#2563eb', tension: 0.3 },
+            { label: 'Fen', data: arr.map(e => calcNet(e.scores.fen?.d, e.scores.fen?.y)), borderColor: '#f59e0b', tension: 0.3 },
+            { label: 'Sosyal', data: arr.map(e => calcNet(e.scores.sosyal?.d, e.scores.sosyal?.y)), borderColor: '#ec4899', tension: 0.3 }
+          ];
+        } else {
+          const arr = state.exams.filter(e => e.type === 'AYT').sort((a, b) => a.date.localeCompare(b.date));
+          labels = arr.map(e => e.name);
+          datasets = [{
+            label: 'AYT Toplam Net',
+            data: arr.map(e => e.totalNet),
+            borderColor: '#0284c7',
+            backgroundColor: 'rgba(2,132,199,0.14)',
+            fill: true,
+            tension: 0.35,
+            pointRadius: 5
+          }];
+        }
+
+        charts.netTrend = new Chart(ctx1, {
+          type: 'line',
+          data: { labels: labels.length ? labels : ['Deneme yok'], datasets },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { labels: { color: tickColor, font: { size: 11 } } } },
+            scales: {
+              y: { beginAtZero: true, grid: { color: gridColor }, ticks: { color: tickColor } },
+              x: { grid: { display: false }, ticks: { color: tickColor, font: { size: 10 } } }
+            }
+          }
+        });
+
+        // Error reason chart
+        const counts = { Konu: 0, Dikkat: 0, 'Süre': 0 };
+        state.exams.forEach(e => {
+          if (e.reason === 'konu') counts.Konu++;
+          else if (e.reason === 'dikkat') counts.Dikkat++;
+          else if (e.reason === 'süre') counts['Süre']++;
+        });
+        const ctx2 = document.getElementById('errorReasonChart').getContext('2d');
+        if (charts.errorReason) charts.errorReason.destroy();
+        charts.errorReason = new Chart(ctx2, {
+          type: 'doughnut',
+          data: {
+            labels: Object.keys(counts),
+            datasets: [{
+              data: Object.values(counts).some(v => v > 0) ? Object.values(counts) : [1, 1, 1],
+              backgroundColor: ['#e11d48', '#f59e0b', '#0284c7'],
+              borderWidth: 0
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { position: 'bottom', labels: { color: tickColor, font: { size: 11 } } }
+            }
+          }
+        });
+      }
+
+      function renderTopicsAndTasks() {
+        // Task list
+        const ftl = document.getElementById('fullTaskList');
+        if (!state.tasks.length) {
+          ftl.innerHTML = `<p class="text-xs text-slate-500">Haftalık planında görev yok.</p>`;
+        } else {
+          ftl.innerHTML = state.tasks.map(tk => `
+            <div class="flex items-center gap-2 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60">
+              <input type="checkbox" data-task-toggle="${esc(tk.id)}" ${tk.done ? 'checked' : ''} class="accent-[#1B7F5C] w-4 h-4 rounded shrink-0" />
+              <div class="flex-1 min-w-0">
+                <div class="text-xs font-bold truncate ${tk.done ? 'line-through text-slate-400' : ''}">${esc(tk.text)}</div>
+                <div class="text-[10px] text-slate-500">${esc(tk.subject)}</div>
+              </div>
+              <button type="button" data-del-task="${esc(tk.id)}" class="p-1 text-slate-400 hover:text-rose-500"><i data-lucide="x" class="w-3.5 h-3.5"></i></button>
+            </div>
+          `).join('');
+        }
+
+        // Topics filters
+        const examF = document.getElementById('topicExamFilter').value;
+        const subjects = [...new Set(state.topics.filter(t => t.exam === examF).map(t => t.subject))];
+        const subSel = document.getElementById('topicSubjectFilter');
+        const prevSub = subSel.value;
+        subSel.innerHTML = subjects.map(s => `<option value="${esc(s)}">${esc(s)}</option>`).join('');
+        if (subjects.includes(prevSub)) subSel.value = prevSub;
+
+        const chosenSub = subSel.value;
+        const filtered = state.topics.filter(t => t.exam === examF && t.subject === chosenSub);
+        const doneC = filtered.filter(t => t.status === 'done').length;
+        const pct = filtered.length ? Math.round((doneC / filtered.length) * 100) : 0;
+        document.getElementById('topicProgressLabel').textContent = `${examF} ${chosenSub} ilerlemesi`;
+        document.getElementById('topicProgressText').textContent = `%${pct} (${doneC}/${filtered.length})`;
+        document.getElementById('topicProgressBar').style.width = `${pct}%`;
+
+        document.getElementById('topicsList').innerHTML = filtered.map(t => {
+          const badge = t.status === 'done'
+            ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-300'
+            : t.status === 'studying'
+              ? 'bg-amber-100 text-amber-800 dark:bg-amber-900/50 dark:text-amber-300'
+              : 'bg-slate-200 text-slate-700 dark:bg-slate-700 dark:text-slate-300';
+          const statusLabel = t.status === 'done' ? 'Tamamlandı' : t.status === 'studying' ? 'Çalışılıyor' : 'Başlanmadı';
+          return `
+            <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700 flex flex-wrap items-center justify-between gap-2">
+              <div class="min-w-0 flex-1">
+                <div class="font-bold text-xs sm:text-sm">${esc(t.name)}</div>
+                <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Çözülen soru: <strong>${t.solved}</strong>${t.note ? ' • ' + esc(t.note) : ''}</div>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button type="button" data-topic-addq="${esc(t.id)}" class="px-2 py-1 rounded-lg bg-white dark:bg-[#161f1c] border border-slate-200 dark:border-slate-600 text-[11px] font-bold hover:border-forest-500 transition">+10 Soru</button>
+                <button type="button" data-topic-cycle="${esc(t.id)}" class="px-2.5 py-1 rounded-lg text-[11px] font-bold ${badge}">${statusLabel}</button>
+                <button type="button" data-topic-focus="${esc(examF + ' ' + chosenSub)}" class="p-1.5 rounded-lg bg-forest-600 text-white hover:bg-forest-700 transition" title="Odakta Çalış">
+                  <i data-lucide="play" class="w-3.5 h-3.5"></i>
+                </button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      function renderCommunity() {
+        const myMins = getTodayFocusMins();
+        const peers = [
+          { name: 'Zeynep K.', track: 'SAY', mins: 165, me: false },
+          { name: 'Mert A.', track: 'EA', mins: 130, me: false },
+          { name: 'Sen (YKS Odak)', track: state.track === 'SOZ' ? 'SÖZ' : state.track, mins: myMins, me: true },
+          { name: 'Selin T.', track: 'SAY', mins: 85, me: false },
+          { name: 'Emir B.', track: 'SÖZ', mins: 50, me: false }
+        ].sort((a, b) => b.mins - a.mins);
+
+        document.getElementById('leaderboardList').innerHTML = peers.map((p, idx) => {
+          const medal = idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : `${idx + 1}.`;
+          return `
+            <div class="flex items-center justify-between p-3 rounded-xl ${p.me ? 'bg-forest-50 dark:bg-forest-900/40 border border-forest-300 dark:border-forest-700' : 'bg-slate-50 dark:bg-slate-800/60'}">
+              <div class="flex items-center gap-2.5">
+                <span class="w-6 text-center font-extrabold text-sm">${medal}</span>
+                <div>
+                  <div class="text-xs font-bold">${esc(p.name)}</div>
+                  <div class="text-[10px] text-slate-500">${esc(p.track)}</div>
+                </div>
+              </div>
+              <span class="text-sm font-extrabold text-forest-700 dark:text-emerald-300">${p.mins} dk</span>
+            </div>
+          `;
+        }).join('');
+
+        document.getElementById('communityFeed').innerHTML = state.posts.map(p => `
+          <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/60 dark:border-slate-700">
+            <div class="flex items-center justify-between text-xs mb-1">
+              <span class="font-bold">${esc(p.author)}</span>
+              <span class="text-[10px] text-slate-400">${esc(p.time)}</span>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-700 dark:text-slate-200">${esc(p.text)}</p>
+            <button type="button" data-like-post="${esc(p.id)}" class="mt-2 inline-flex items-center gap-1 text-[11px] font-bold ${p.liked ? 'text-rose-600' : 'text-slate-500 hover:text-rose-500'}">
+              ${p.liked ? '❤️' : '🤍'} ${p.likes}
+            </button>
+          </div>
+        `).join('');
+
+        renderSubjectDistChart();
+      }
+
+      function renderSubjectDistChart() {
+        if (typeof Chart === 'undefined') return;
+        const sums = {};
+        state.sessions.filter(s => s.status === 'done').forEach(s => {
+          sums[s.subject] = (sums[s.subject] || 0) + Number(s.mins || 0);
+        });
+        const labels = Object.keys(sums);
+        const vals = Object.values(sums);
+        const isDark = state.darkMode;
+        const tickColor = isDark ? '#94a3b8' : '#64748b';
+
+        const ctx = document.getElementById('subjectDistChart').getContext('2d');
+        if (charts.subjectDist) charts.subjectDist.destroy();
+        charts.subjectDist = new Chart(ctx, {
+          type: 'bar',
+          data: {
+            labels: labels.length ? labels : ['Henüz veri yok'],
+            datasets: [{
+              label: 'Odak Süresi (dk)',
+              data: vals.length ? vals : [0],
+              backgroundColor: '#1B7F5C',
+              borderRadius: 8
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+              y: { beginAtZero: true, ticks: { color: tickColor } },
+              x: { ticks: { color: tickColor, font: { size: 10 } } }
+            }
+          }
+        });
+      }
+
+      function renderAll() {
+        applyTheme();
+        renderHeader();
+        renderDashboard();
+        renderFocusView();
+        renderExams();
+        renderTopicsAndTasks();
+        renderCommunity();
+        if (typeof lucide !== 'undefined') lucide.createIcons();
+      }
+
+      // ---------- Timer Logic ----------
+      function clearTimerLoop() {
+        if (timerInterval) {
+          clearInterval(timerInterval);
+          timerInterval = null;
+        }
+      }
+
+      function updateTimerTick() {
+        if (timerStatus !== 'running') return;
+        elapsedSec = Math.floor((Date.now() - sessionStartWall) / 1000);
+        if (timerMode !== 'stopwatch' && elapsedSec >= totalTargetSec) {
+          completeSession(true);
+          return;
+        }
+        // Motivational prompt rotation
+        const msgs = timerMode === 'break'
+          ? ['Su iç, gözlerini dinlendir 💧', 'Kısa mola yeni odak demek ☕']
+          : ['Harika gidiyorsun, devam et! ✨', 'Telefonu bırak, hedefe odaklan! 🎯', 'Her dakika seni öne taşıyor 🌲'];
+        if (elapsedSec % 20 === 0 && elapsedSec > 0) {
+          document.getElementById('focusMotivation').textContent = msgs[Math.floor((elapsedSec / 20) % msgs.length)];
+        }
+        renderFocusView();
+      }
+
+      function startTimer() {
+        clearTimerLoop();
+        if (timerStatus === 'idle') {
+          elapsedSec = 0;
+          totalTargetSec = timerMode === 'break' ? 5 * 60 : selectedMins * 60;
+        }
+        sessionStartWall = Date.now() - elapsedSec * 1000;
+        timerStatus = 'running';
+        startAmbient(document.getElementById('ambientSoundSelect').value);
+        document.getElementById('focusMotivation').textContent = timerMode === 'break'
+          ? 'Mola başladı! Havuç vermeyi unutma 🥕'
+          : 'Ağacın büyümeye başladı, odakta kal! 🌱';
+        timerInterval = setInterval(updateTimerTick, 1000);
+        renderFocusView();
+      }
+
+      function completeSession(autoCompleted = false) {
+        clearTimerLoop();
+        stopAmbient();
+        const minsDone = Math.max(1, Math.round(elapsedSec / 60));
+        if (timerMode !== 'break') {
+          const subject = document.getElementById('focusSubjectSelect').value;
+          const reward = Math.max(5, Math.round(minsDone * 1.2));
+          state.coins += reward;
+          state.sessions.push({
+            id: 's' + Date.now(),
+            date: todayStr(),
+            subject,
+            mins: autoCompleted ? selectedMins : minsDone,
+            status: 'done',
+            treeType: state.equippedTree
+          });
+          state.weekHistory[6] = true;
+          state.isSample = false;
+          if (state.streak === 0) state.streak = 1;
+          saveState();
+          playChime();
+          if (typeof confetti === 'function') confetti({ particleCount: 70, spread: 60, origin: { y: 0.6 } });
+          toast(`Tebrikler! ${autoCompleted ? selectedMins : minsDone} dk tamamlandı (+${reward} 🥕)`);
+        } else {
+          playChime();
+          toast('Mola bitti! Yeni odak oturumuna hazır mısın?');
+        }
+        timerStatus = 'idle';
+        elapsedSec = 0;
+        totalTargetSec = timerMode === 'break' ? 5 * 60 : selectedMins * 60;
+        document.getElementById('focusMotivation').textContent = 'Yeni bir oturum başlatabilirsin!';
+        renderAll();
+      }
+
+      // Visibility API (Forest Deep Focus nudge)
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden && timerStatus === 'running' && timerMode !== 'break' && document.getElementById('deepFocusToggle').checked) {
+          toast('Derin Odak uyarısı: Geri dön, ağacın seni bekliyor! 🌲', 'warn');
+        }
+      });
+
+      // ---------- Events ----------
+      function bindEvents() {
+        // Tabs
+        document.querySelectorAll('.nav-btn, .nav-btn-m, [data-goto]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const tab = btn.dataset.tab || btn.dataset.goto;
+            if (tab) switchTab(tab);
+          });
+        });
+
+        // Theme
+        document.getElementById('themeToggle').addEventListener('click', () => {
+          state.darkMode = !state.darkMode;
+          saveState();
+          renderAll();
+        });
+
+        // Track select
+        document.getElementById('trackSelect').addEventListener('change', e => {
+          state.track = e.target.value;
+          saveState();
+          renderExamFormFields();
+          renderAll();
+        });
+
+        // Reset data modal
+        document.getElementById('resetDataBtn').addEventListener('click', () => {
+          document.getElementById('resetModal').classList.remove('hidden');
+        });
+        document.getElementById('cancelResetBtn').addEventListener('click', () => {
+          document.getElementById('resetModal').classList.add('hidden');
+        });
+        document.getElementById('confirmResetBtn').addEventListener('click', () => {
+          state = createEmptyState();
+          saveState();
+          document.getElementById('resetModal').classList.add('hidden');
+          renderAll();
+          toast('Tüm veriler sıfırlandı. Temiz bir başlangıç!');
+        });
+
+        // Focus scene switch
+        document.getElementById('sceneTreeBtn').addEventListener('click', () => {
+          activeScene = 'tree';
+          document.getElementById('sceneTreeBtn').className = 'scene-btn px-3 py-1 rounded-lg text-xs font-bold transition bg-white dark:bg-[#161f1c] shadow-sm text-forest-700 dark:text-emerald-300';
+          document.getElementById('sceneBunnyBtn').className = 'scene-btn px-3 py-1 rounded-lg text-xs font-bold transition text-slate-600 dark:text-slate-300';
+          renderFocusView();
+        });
+        document.getElementById('sceneBunnyBtn').addEventListener('click', () => {
+          activeScene = 'bunny';
+          document.getElementById('sceneBunnyBtn').className = 'scene-btn px-3 py-1 rounded-lg text-xs font-bold transition bg-white dark:bg-[#161f1c] shadow-sm text-forest-700 dark:text-emerald-300';
+          document.getElementById('sceneTreeBtn').className = 'scene-btn px-3 py-1 rounded-lg text-xs font-bold transition text-slate-600 dark:text-slate-300';
+          renderFocusView();
+        });
+
+        // Mode switch
+        document.querySelectorAll('.mode-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            if (timerStatus !== 'idle') {
+              toast('Mod değiştirmek için önce oturumu bitir.', 'warn');
+              return;
+            }
+            timerMode = btn.dataset.mode;
+            document.querySelectorAll('.mode-btn').forEach(b => {
+              b.className = b === btn
+                ? 'mode-btn px-3 py-1.5 rounded-lg text-xs font-bold transition bg-white dark:bg-[#161f1c] shadow-sm text-forest-700 dark:text-emerald-300'
+                : 'mode-btn px-3 py-1.5 rounded-lg text-xs font-bold transition text-slate-600 dark:text-slate-300';
+            });
+            elapsedSec = 0;
+            totalTargetSec = timerMode === 'break' ? 5 * 60 : selectedMins * 60;
+            renderFocusView();
+          });
+        });
+
+        // Presets
+        document.querySelectorAll('.preset-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            if (timerStatus !== 'idle') return;
+            selectedMins = Number(btn.dataset.mins);
+            totalTargetSec = selectedMins * 60;
+            document.querySelectorAll('.preset-btn').forEach(b => {
+              b.className = b === btn
+                ? 'preset-btn px-3 py-1.5 rounded-xl text-xs font-bold border border-forest-600 bg-forest-50 dark:bg-forest-900/40 text-forest-700 dark:text-emerald-300 transition'
+                : 'preset-btn px-3 py-1.5 rounded-xl text-xs font-bold border border-slate-200 dark:border-slate-700 hover:border-forest-500 transition';
+            });
+            renderFocusView();
+          });
+        });
+
+        // Ambient sound live change
+        document.getElementById('ambientSoundSelect').addEventListener('change', e => {
+          if (timerStatus === 'running') startAmbient(e.target.value);
+        });
+
+        // Timer controls
+        document.getElementById('startBtn').addEventListener('click', startTimer);
+        document.getElementById('pauseBtn').addEventListener('click', () => {
+          clearTimerLoop();
+          stopAmbient();
+          timerStatus = 'paused';
+          document.getElementById('pauseAdviceBox').classList.add('hidden');
+          document.getElementById('pauseModal').classList.remove('hidden');
+          renderFocusView();
+        });
+        document.querySelectorAll('.pause-reason-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const adviceMap = {
+              'Yoruldum': 'Kısa bir esneme ve 5 derin nefes al. İstersen sonraki bloğu 15 dk yap!',
+              'Dikkatim dağıldı': 'Telefonu başka odaya koy veya sessize al. Sadece 10 dk daha odaklanmayı dene.',
+              'Su / İhtiyaç': 'Su içip hemen dönebilirsin; beyninin hidrasyona ihtiyacı var.',
+              'Zorlandım': 'Takıldığın soruyu "Yanlışlarım"a not al ve bir sonrakine geç!'
+            };
+            const box = document.getElementById('pauseAdviceBox');
+            box.textContent = adviceMap[btn.dataset.reason] || 'Hazır olduğunda devam et!';
+            box.classList.remove('hidden');
+          });
+        });
+        document.getElementById('resumeFromPauseBtn').addEventListener('click', () => {
+          document.getElementById('pauseModal').classList.add('hidden');
+          startTimer();
+        });
+        document.getElementById('finishBtn').addEventListener('click', () => completeSession(false));
+        document.getElementById('giveUpBtn').addEventListener('click', () => {
+          document.getElementById('giveUpModal').classList.remove('hidden');
+        });
+        document.getElementById('cancelGiveUpBtn').addEventListener('click', () => {
+          document.getElementById('giveUpModal').classList.add('hidden');
+        });
+        document.getElementById('confirmGiveUpBtn').addEventListener('click', () => {
+          clearTimerLoop();
+          stopAmbient();
+          state.sessions.push({
+            id: 's' + Date.now(),
+            date: todayStr(),
+            subject: document.getElementById('focusSubjectSelect').value,
+            mins: Math.max(1, Math.round(elapsedSec / 60)),
+            status: 'wilted',
+            treeType: state.equippedTree
+          });
+          saveState();
+          timerStatus = 'idle';
+          elapsedSec = 0;
+          totalTargetSec = selectedMins * 60;
+          document.getElementById('giveUpModal').classList.add('hidden');
+          document.getElementById('companionStage').innerHTML = renderCompanionSVG(0.4, true);
+          toast('Oturum bırakıldı, ağaç kurudu.', 'error');
+          renderAll();
+        });
+
+        // Shop & Feed Bunny
+        document.getElementById('shopGrid').addEventListener('click', e => {
+          const btn = e.target.closest('[data-shop-id]');
+          if (!btn) return;
+          const item = SHOP_ITEMS.find(i => i.id === btn.dataset.shopId);
+          if (!item) return;
+          if (!state.ownedItems.includes(item.id)) {
+            if (state.coins < item.price) {
+              toast(`Yeterli havuç yok! (${item.price} 🥕 gerekli)`, 'error');
+              return;
+            }
+            state.coins -= item.price;
+            state.ownedItems.push(item.id);
+            toast(`${item.name} açıldı!`);
+          }
+          if (item.type === 'tree') {
+            state.equippedTree = item.id;
+            activeScene = 'tree';
+          } else {
+            if (state.equippedBunny.includes(item.id)) {
+              state.equippedBunny = state.equippedBunny.filter(x => x !== item.id);
+            } else {
+              state.equippedBunny.push(item.id);
+            }
+            activeScene = 'bunny';
+          }
+          saveState();
+          renderAll();
+        });
+
+        document.getElementById('feedBunnyBtn').addEventListener('click', () => {
+          if (state.coins < 10) {
+            toast('Tavşanı beslemek için 10 🥕 gerekiyor!', 'warn');
+            return;
+          }
+          state.coins -= 10;
+          state.bunnyFeeds += 1;
+          saveState();
+          toast('Tavşan çok mutlu oldu! Kısa molanın tadını çıkar 🥕🐰');
+          renderAll();
+        });
+
+        // Exams
+        document.getElementById('examTypeSelect').addEventListener('change', renderExamFormFields);
+        document.getElementById('examScoresGrid').addEventListener('input', updateLiveExamNet);
+        document.getElementById('chartSeriesFilter').addEventListener('change', renderExamCharts);
+        document.getElementById('targetTytInput').addEventListener('change', e => {
+          state.targetTyt = Math.max(0, Math.min(120, Number(e.target.value || 0)));
+          saveState();
+          renderDashboard();
+        });
+        document.getElementById('targetAytInput').addEventListener('change', e => {
+          state.targetAyt = Math.max(0, Math.min(80, Number(e.target.value || 0)));
+          saveState();
+          renderDashboard();
+        });
+
+        document.getElementById('examForm').addEventListener('submit', e => {
+          e.preventDefault();
+          const type = document.getElementById('examTypeSelect').value;
+          const name = document.getElementById('examNameInput').value.trim();
+          const date = document.getElementById('examDateInput').value;
+          const reason = document.querySelector('input[name="errorReason"]:checked')?.value || 'konu';
+          const wrongNote = document.getElementById('examWrongNoteInput').value.trim();
+          if (!name || !date) return;
+
+          const scores = {};
+          let totalNet = 0;
+          document.querySelectorAll('.score-inp').forEach(inp => {
+            const k = inp.dataset.scoreKey;
+            const kind = inp.dataset.scoreKind;
+            if (!scores[k]) scores[k] = { d: 0, y: 0 };
+            scores[k][kind] = Number(inp.value || 0);
+          });
+          Object.values(scores).forEach(v => { totalNet += calcNet(v.d, v.y); });
+
+          state.exams.push({ id: 'ex' + Date.now(), type, name, date, scores, totalNet, reason, wrongNote });
+          state.isSample = false;
+          saveState();
+          e.target.reset();
+          document.getElementById('examDateInput').value = todayStr();
+          renderExamFormFields();
+          renderAll();
+          toast(`${name} kaydedildi (${totalNet.toFixed(2)} net)`);
+        });
+
+        document.getElementById('examListContainer').addEventListener('click', e => {
+          const btn = e.target.closest('[data-del-exam]');
+          if (!btn) return;
+          state.exams = state.exams.filter(ex => ex.id !== btn.dataset.delExam);
+          saveState();
+          renderAll();
+          toast('Deneme silindi.');
+        });
+
+        // Topics & Tasks
+        document.getElementById('topicExamFilter').addEventListener('change', renderTopicsAndTasks);
+        document.getElementById('topicSubjectFilter').addEventListener('change', renderTopicsAndTasks);
+
+        document.getElementById('topicsList').addEventListener('click', e => {
+          const addBtn = e.target.closest('[data-topic-addq]');
+          if (addBtn) {
+            const t = state.topics.find(x => x.id === addBtn.dataset.topicAddq);
+            if (t) {
+              t.solved += 10;
+              if (t.status === 'todo') t.status = 'studying';
+              state.isSample = false;
+              saveState();
+              renderAll();
+              toast('+10 soru eklendi!');
+            }
+            return;
+          }
+          const cycBtn = e.target.closest('[data-topic-cycle]');
+          if (cycBtn) {
+            const t = state.topics.find(x => x.id === cycBtn.dataset.topicCycle);
+            if (t) {
+              t.status = t.status === 'todo' ? 'studying' : t.status === 'studying' ? 'done' : 'todo';
+              state.isSample = false;
+              saveState();
+              renderAll();
+            }
+            return;
+          }
+          const focBtn = e.target.closest('[data-topic-focus]');
+          if (focBtn) {
+            const sel = document.getElementById('focusSubjectSelect');
+            const match = [...sel.options].find(o => o.value === focBtn.dataset.topicFocus);
+            if (match) sel.value = match.value;
+            switchTab('focus');
+          }
+        });
+
+        document.getElementById('taskForm').addEventListener('submit', e => {
+          e.preventDefault();
+          const text = document.getElementById('taskTextInput').value.trim();
+          const subject = document.getElementById('taskSubjectInput').value;
+          if (!text) return;
+          state.tasks.unshift({ id: 'tk' + Date.now(), text, subject, done: false });
+          state.isSample = false;
+          saveState();
+          e.target.reset();
+          renderAll();
+          toast('Görev eklendi!');
+        });
+
+        document.addEventListener('change', e => {
+          const cb = e.target.closest('[data-task-toggle]');
+          if (!cb) return;
+          const tk = state.tasks.find(x => x.id === cb.dataset.taskToggle);
+          if (tk) {
+            tk.done = cb.checked;
+            saveState();
+            renderAll();
+          }
+        });
+
+        document.getElementById('fullTaskList').addEventListener('click', e => {
+          const btn = e.target.closest('[data-del-task]');
+          if (!btn) return;
+          state.tasks = state.tasks.filter(t => t.id !== btn.dataset.delTask);
+          saveState();
+          renderAll();
+        });
+
+        // Community posts
+        document.getElementById('postForm').addEventListener('submit', e => {
+          e.preventDefault();
+          const text = document.getElementById('postInput').value.trim();
+          if (!text) return;
+          state.posts.unshift({
+            id: 'p' + Date.now(),
+            author: `Sen (${state.track === 'SOZ' ? 'SÖZ' : state.track})`,
+            time: 'Şimdi',
+            text,
+            likes: 1,
+            liked: true
+          });
+          saveState();
+          e.target.reset();
+          renderCommunity();
+          toast('Paylaşımın topluluk akışına eklendi!');
+        });
+
+        document.getElementById('communityFeed').addEventListener('click', e => {
+          const btn = e.target.closest('[data-like-post]');
+          if (!btn) return;
+          const p = state.posts.find(x => x.id === btn.dataset.likePost);
+          if (p) {
+            p.liked = !p.liked;
+            p.likes += p.liked ? 1 : -1;
+            saveState();
+            renderCommunity();
+          }
+        });
+      }
+
+      // ---------- Init ----------
+      function init() {
+        const subOpts = STUDY_SUBJECTS.map(s => `<option value="${esc(s)}">${esc(s)}</option>`).join('');
+        document.getElementById('focusSubjectSelect').innerHTML = subOpts;
+        document.getElementById('taskSubjectInput').innerHTML = subOpts;
+        document.getElementById('examDateInput').value = todayStr();
+        renderExamFormFields();
+        bindEvents();
+        switchTab('dashboard');
+        renderAll();
+      }
+
+      window.addEventListener('DOMContentLoaded', init);
+    })();
+  </script>
+</body>
+</html>

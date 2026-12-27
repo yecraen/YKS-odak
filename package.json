@@ -1,0 +1,17 @@
+{
+  "name": "yks-odak",
+  "version": "1.0.0",
+  "description": "Deneyap Bitirme Projesi - YKS Odak Android APK paketi",
+  "scripts": {
+    "cap:init": "cap add android",
+    "cap:sync": "cap sync android",
+    "cap:open": "cap open android"
+  },
+  "dependencies": {
+    "@capacitor/core": "^6.0.0",
+    "@capacitor/android": "^6.0.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^6.0.0"
+  }
+}
